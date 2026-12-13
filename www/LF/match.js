@@ -6,10 +6,10 @@
 
 define(['core/util', 'core/controller', 'LF/sprite-select',
   'LF/network', 'LF/factories', 'LF/scene', 'LF/background', 'LF/AI', 'third_party/random', 'LF/util',
-  'LF/global', 'LF/touchcontroller', 'LF/stagemode'],
+  'LF/global', 'LF/touchcontroller', 'LF/stagemode', 'LF/modern-fx'],
   function (Futil, Fcontroller, Fsprite,
     network, factory, Scene, Background, AI, Random, util,
-    Global, Touchcontroller, StageMode) {
+    Global, Touchcontroller, StageMode, ModernFX) {
     const GA = Global.application
     /*\
      * match
@@ -114,6 +114,9 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
         } else if (setting.set.weapon) {
           $.drop_weapons(setting.set.weapon)
         }
+        $.modern_fx = new ModernFX($, {
+          stageId: setting.stage ? setting.stage.stageId : 1
+        })
 
         Fsprite.masterconfig_set('onready', onready)
         setTimeout(function () { onready() }, 4000) // fallback ready timeout
@@ -141,6 +144,7 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
       }
       $.destroyed = true
       $.stage_controller = null
+      $.modern_fx = null
       $.human_player = null
       Touchcontroller.setPlayerRef(null)
 
@@ -258,13 +262,14 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
         }
         $.time.t++
         $.manager.canvas.render()
-        if ($.stage_controller) {
+        if ($.modern_fx || $.stage_controller) {
           const canvasEl = util.div('canvas')
           if (canvasEl && canvasEl.getContext) {
             const ctx = canvasEl.getContext('2d')
             const offX = ($.manager.canvas && $.manager.canvas.x) ? $.manager.canvas.x : 0
             const offY = ($.manager.background_layer && $.manager.background_layer.y) ? $.manager.background_layer.y : 0
-            $.stage_controller.renderOverlay(ctx, offX, offY)
+            if ($.modern_fx) $.modern_fx.renderOverlay(ctx, offX, offY)
+            if ($.stage_controller) $.stage_controller.renderOverlay(ctx, offX, offY)
           }
         }
         $.calculate_fps()
@@ -299,6 +304,9 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
       $.background.TU()
       $.sound.TU()
       $.show_hp()
+      if ($.modern_fx) {
+        $.modern_fx.TU()
+      }
       if ($.stage_controller) {
         $.stage_controller.TU()
       } else {

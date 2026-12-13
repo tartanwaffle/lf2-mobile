@@ -69,14 +69,136 @@ html, body {
 }
 
 /* =========================================================
-   LEFT: Floating Dynamic ARPG Analog Thumbstick
+   LEFT COLUMN: EX Awakening Ultimate Orb + Fixed Circular Joystick
    ========================================================= */
+.joy-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  flex: 0 0 auto;
+}
+
+@keyframes ultReadyPulse {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.72), 0 0 28px rgba(249, 115, 22, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.98), 0 0 42px rgba(249, 115, 22, 0.78);
+    transform: scale(1.06);
+  }
+}
+
+.ex-ult-orb {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  appearance: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, filter 0.12s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.58);
+}
+
+.ex-ult-orb .ult-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -90deg,
+    #fde047 0%,
+    #f97316 var(--ex-pct, 0%),
+    rgba(148, 163, 184, 0.24) var(--ex-pct, 0%),
+    rgba(148, 163, 184, 0.24) 100%
+  );
+  padding: 3.5px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.ex-ult-orb .ult-core {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 7px);
+  height: calc(100% - 7px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96) 72%, rgba(51, 65, 85, 0.95) 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  line-height: 1.04;
+  pointer-events: none;
+}
+
+.ex-ult-orb .orb-icon {
+  font-size: 16px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+.ex-ult-orb .orb-name {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #fde68a;
+  margin-top: 1px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.ex-ult-orb .ult-pct {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #38bdf8;
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+}
+
+.ex-ult-orb.ult-ready {
+  animation: ultReadyPulse 1.15s ease-in-out infinite;
+}
+
+.ex-ult-orb.ult-ready .ult-core {
+  background: radial-gradient(circle at 32% 26%, #fef08a 0%, #f59e0b 48%, #b91c1c 100%);
+  border-color: #fff;
+}
+
+.ex-ult-orb.ult-ready .orb-name {
+  color: #fff;
+}
+
+.ex-ult-orb.ult-ready .ult-pct {
+  color: #fef08a;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+}
+
+.ex-ult-orb.pressed {
+  transform: scale(0.88) !important;
+  filter: brightness(1.3);
+}
+
+/* Fixed Circular Analog Joystick */
 .joy-touch-area {
   pointer-events: auto;
   touch-action: none;
   position: relative;
-  width: 172px;
-  height: 172px;
+  width: 146px;
+  height: 146px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -84,35 +206,34 @@ html, body {
 
 .joy-ring {
   position: relative;
-  width: 128px;
-  height: 128px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.52) 70%, rgba(56, 189, 248, 0.16) 100%);
-  border: 2px solid rgba(148, 163, 184, 0.42);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(56, 189, 248, 0.14);
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.64) 68%, rgba(56, 189, 248, 0.22) 100%);
+  border: 2.5px solid rgba(148, 163, 184, 0.54);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), inset 0 0 24px rgba(56, 189, 248, 0.18), inset 0 0 0 4px rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: border-color 0.12s, box-shadow 0.12s;
-  will-change: transform;
 }
 
 .joy-ring.active {
-  border-color: rgba(56, 189, 248, 0.85);
-  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35), inset 0 0 22px rgba(56, 189, 248, 0.24);
+  border-color: rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.42), inset 0 0 24px rgba(56, 189, 248, 0.28);
 }
 
 .joy-ring.sprinting {
-  border-color: rgba(251, 191, 36, 0.95);
-  box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.32);
+  border-color: rgba(251, 191, 36, 0.98);
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.6), inset 0 0 24px rgba(251, 191, 36, 0.36);
 }
 
 /* Rotating directional highlight arc */
 .joy-arc-glow {
   position: absolute;
-  inset: -3px;
+  inset: -3.5px;
   border-radius: 50%;
-  border: 3px solid transparent;
+  border: 3.5px solid transparent;
   border-top-color: #38bdf8;
   opacity: 0;
   pointer-events: none;
@@ -127,7 +248,7 @@ html, body {
 
 .joy-sprint-badge {
   position: absolute;
-  top: -18px;
+  top: -17px;
   left: 50%;
   transform: translateX(-50%);
   background: linear-gradient(90deg, #f59e0b, #ef4444);
@@ -140,33 +261,46 @@ html, body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.1s;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
 }
 
 .joy-ring.sprinting .joy-sprint-badge {
   opacity: 1;
 }
 
-.joy-ticks span {
+.joy-chevrons span {
   position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(226, 232, 240, 0.28);
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(226, 232, 240, 0.36);
   pointer-events: none;
+  transition: color 0.08s, text-shadow 0.08s, transform 0.08s;
 }
-.joy-ticks .jt-up { top: 9px; left: 50%; transform: translateX(-50%); }
-.joy-ticks .jt-down { bottom: 9px; left: 50%; transform: translateX(-50%); }
-.joy-ticks .jt-left { left: 9px; top: 50%; transform: translateY(-50%); }
-.joy-ticks .jt-right { right: 9px; top: 50%; transform: translateY(-50%); }
+.joy-chevrons .jc-up { top: 8px; left: 50%; transform: translateX(-50%); }
+.joy-chevrons .jc-down { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.joy-chevrons .jc-left { left: 9px; top: 50%; transform: translateY(-50%); }
+.joy-chevrons .jc-right { right: 9px; top: 50%; transform: translateY(-50%); }
+
+.joy-ring.dir-up .jc-up,
+.joy-ring.dir-down .jc-down,
+.joy-ring.dir-left .jc-left,
+.joy-ring.dir-right .jc-right {
+  color: #38bdf8;
+  text-shadow: 0 0 8px #38bdf8;
+}
+.joy-ring.sprinting.dir-left .jc-left,
+.joy-ring.sprinting.dir-right .jc-right {
+  color: #fde047;
+  text-shadow: 0 0 10px #facc15;
+}
 
 .joy-thumb {
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(148, 163, 184, 0.88) 58%, rgba(51, 65, 85, 0.95) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.35);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.96), rgba(148, 163, 184, 0.88) 58%, rgba(51, 65, 85, 0.96) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.65), inset 0 0 10px rgba(56, 189, 248, 0.38);
   will-change: transform;
   pointer-events: none;
 }
@@ -639,7 +773,7 @@ html, body {
 /* Stage Cards */
 .stage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
   gap: 8px;
 }
 
@@ -652,7 +786,13 @@ html, body {
   text-align: left;
   color: #f8fafc;
   cursor: pointer;
-  transition: border-color 0.1s, background 0.1s;
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+.stage-card .sc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
 }
 .stage-card .sc-code {
   font-size: 10px;
@@ -660,19 +800,64 @@ html, body {
   color: #38bdf8;
   letter-spacing: 0.6px;
 }
+.stage-card .sc-badge {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4, #d946ef);
+  color: #fff;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  box-shadow: 0 0 8px rgba(217, 70, 239, 0.55);
+}
+.stage-card .sc-rank {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.72);
+  color: #fde047;
+  white-space: nowrap;
+}
+.stage-card .sc-rank.rank-s {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(239, 68, 68, 0.35));
+  border-color: #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+}
 .stage-card .sc-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .stage-card .sc-boss {
   font-size: 11px;
   color: #fca5a5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-card.stage-cyber {
+  border-color: rgba(217, 70, 239, 0.45);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(49, 16, 78, 0.72));
+}
+.stage-card.stage-cyber .sc-code {
+  color: #e879f9;
 }
 .stage-card.active {
   border-color: #38bdf8;
   background: rgba(12, 74, 110, 0.55);
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+}
+.stage-card.stage-cyber.active {
+  border-color: #22d3ee;
+  background: linear-gradient(135deg, rgba(8, 51, 68, 0.78), rgba(88, 28, 135, 0.72));
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.5), 0 0 10px rgba(217, 70, 239, 0.4);
 }
 
 /* Footer Options + CTA */
@@ -864,9 +1049,14 @@ html, body {
 
 /* Compact responsive adjustments for small landscape phones */
 @media (max-height: 440px) {
-  .joy-touch-area { width: 152px; height: 152px; }
-  .joy-ring { width: 112px; height: 112px; }
-  .joy-thumb { width: 44px; height: 44px; }
+  .joy-col { gap: 8px; }
+  .ex-ult-orb { width: 58px; height: 58px; }
+  .ex-ult-orb .orb-icon { font-size: 14px; }
+  .ex-ult-orb .orb-name { font-size: 8px; }
+  .ex-ult-orb .ult-pct { font-size: 8px; }
+  .joy-touch-area { width: 126px; height: 126px; }
+  .joy-ring { width: 114px; height: 114px; }
+  .joy-thumb { width: 46px; height: 46px; }
 
   .arpg-skill-wheel {
     width: 214px;
@@ -876,15 +1066,15 @@ html, body {
   .orb-attack .orb-icon { font-size: 22px; }
   .orb-attack .orb-name { font-size: 11px; }
   .orb-defend { right: 90px; bottom: 10px; width: 50px; height: 50px; }
-  .orb-jump { right: 78px; bottom: 68px; width: 50px; height: 50px; }
+  .orb-jump { right: 84px; bottom: 76px; width: 50px; height: 50px; }
   .orb-dash { right: 18px; bottom: 92px; width: 46px; height: 46px; }
   .orb-skill { width: 48px; height: 48px; }
   .orb-skill .orb-icon { font-size: 13px; }
   .orb-skill .orb-name { font-size: 9px; }
   .orb-sk1 { right: 150px; bottom: 16px; }
-  .orb-sk2 { right: 138px; bottom: 72px; }
-  .orb-sk3 { right: 102px; bottom: 124px; }
-  .orb-sk4 { right: 44px; bottom: 146px; }
+  .orb-sk2 { right: 142px; bottom: 74px; }
+  .orb-sk3 { right: 104px; bottom: 130px; }
+  .orb-sk4 { right: 44px; bottom: 148px; }
 
   .mob-launcher { padding: 6px 12px; }
   .mob-launcher-inner { gap: 6px; }
@@ -1011,14 +1201,21 @@ html, body {
       max(6px, env(safe-area-inset-left));
   }
 
-  .joy-touch-area {
+  .joy-col {
     grid-area: joy;
-    width: 156px;
-    height: 196px;
+    gap: 12px;
+  }
+  .ex-ult-orb {
+    width: 64px;
+    height: 64px;
+  }
+  .joy-touch-area {
+    width: 142px;
+    height: 142px;
   }
   .joy-ring {
-    width: 122px;
-    height: 122px;
+    width: 124px;
+    height: 124px;
   }
   .joy-thumb {
     width: 48px;
@@ -1034,15 +1231,15 @@ html, body {
   .orb-attack .orb-icon { font-size: 24px; }
   .orb-attack .orb-name { font-size: 11px; }
   .orb-defend { right: 88px; bottom: 12px; width: 52px; height: 52px; }
-  .orb-jump { right: 76px; bottom: 72px; width: 52px; height: 52px; }
+  .orb-jump { right: 82px; bottom: 82px; width: 52px; height: 52px; }
   .orb-dash { right: 16px; bottom: 96px; width: 48px; height: 48px; }
   .orb-skill { width: 50px; height: 50px; }
   .orb-skill .orb-icon { font-size: 14px; }
   .orb-skill .orb-name { font-size: 9px; }
   .orb-sk1 { right: 152px; bottom: 20px; }
-  .orb-sk2 { right: 140px; bottom: 78px; }
-  .orb-sk3 { right: 102px; bottom: 132px; }
-  .orb-sk4 { right: 44px; bottom: 154px; }
+  .orb-sk2 { right: 144px; bottom: 80px; }
+  .orb-sk3 { right: 104px; bottom: 138px; }
+  .orb-sk4 { right: 44px; bottom: 156px; }
 
   .portrait-deck-tip {
     grid-area: tip;

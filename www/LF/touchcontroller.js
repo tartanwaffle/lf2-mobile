@@ -11,26 +11,27 @@ define(['LF/util'], function (util) {
   const controllers = []
   let activePlayerRef = null
 
-  // Character-specific LF2 special move labels for the 4 outer skill orbs
+  // Character-specific LF2 special move labels & EX Ultimate names
   const CHAR_SKILLS = {
-    11: { dfa: ['🔥', '氣功波'], dua: ['🐉', '昇龍霸'], dda: ['👊', '百烈拳'], dfj: ['⚡', '飛龍拳'] },
-    10: { dfa: ['🌀', '氣功波'], dua: ['🐯', '虎翔霸'], dda: ['🦶', '腳刀'],   dfj: ['✨', '瞬移'] },
-    9:  { dfa: ['💫', '氣功波'], dua: ['🎯', '追蹤波'], dda: ['🌪️', '旋風腿'], dfj: ['🦵', '百烈腳'] },
-    8:  { dfa: ['❄️', '冷凍波'], dua: ['🌀', '冰龍捲'], dda: ['🗡️', '造冰劍'], dfj: ['🧊', '冰柱'] },
-    7:  { dfa: ['🔥', '豪火球'], dua: ['🌋', '烈火焚'], dda: ['💥', '大轟炸'], dfj: ['☄️', '烈焰跑'] },
-    6:  { dfa: ['⚡', '落雷霸'], dua: ['🌪️', '旋風斬'], dda: ['💪', '衝刺掌'], dfj: ['🦅', '鳳凰舞'] },
-    5:  { dfa: ['✴️', '五連鏢'], dua: ['👻', '隱身術'], dda: ['👥', '分身術'], dfj: ['🗡️', '瞬刺'] },
-    4:  { dfa: ['🏹', '穿空箭'], dua: ['🎵', '魔王笛'], dda: ['🖐️', '降龍掌'], dfj: ['🎯', '五連矢'] },
-    2:  { dfa: ['🔮', '氣功波'], dua: ['💚', '治療術'], dda: ['💿', '氣旋斬'], dfj: ['🛡️', '防護罩'] },
-    1:  { dfa: ['⚔️', '破空斬'], dua: ['👑', '霸王斬'], dda: ['💀', '鬼哭斬'], dfj: ['🐉', '屠龍斬'] },
-    30: { dfa: ['👊', '衝拳'],   dua: ['⬆️', '上勾拳'], dda: ['💥', '重砸'],   dfj: ['💨', '突進'] }
+    11: { dfa: ['🔥', '氣功波'], dua: ['🐉', '昇龍霸'], dda: ['👊', '百烈拳'], dfj: ['⚡', '飛龍拳'], ult: ['🐉', '蒼龍破空'] },
+    10: { dfa: ['🌀', '氣功波'], dua: ['🐯', '虎翔霸'], dda: ['🦶', '腳刀'],   dfj: ['✨', '瞬移'],   ult: ['🐯', '猛虎亂舞'] },
+    9:  { dfa: ['💫', '氣功波'], dua: ['🎯', '追蹤波'], dda: ['🌪️', '旋風腿'], dfj: ['🦵', '百烈腳'], ult: ['💫', '星辰追擊'] },
+    8:  { dfa: ['❄️', '冷凍波'], dua: ['🌀', '冰龍捲'], dda: ['🗡️', '造冰劍'], dfj: ['🧊', '冰柱'],   ult: ['❄️', '絕對零度'] },
+    7:  { dfa: ['🔥', '豪火球'], dua: ['🌋', '烈火焚'], dda: ['💥', '大轟炸'], dfj: ['☄️', '烈焰跑'], ult: ['🌋', '煉獄焚天'] },
+    6:  { dfa: ['⚡', '落雷霸'], dua: ['🌪️', '旋風斬'], dda: ['💪', '衝刺掌'], dfj: ['🦅', '鳳凰舞'], ult: ['⚡', '雷霆裁決'] },
+    5:  { dfa: ['✴️', '五連鏢'], dua: ['👻', '隱身術'], dda: ['👥', '分身術'], dfj: ['🗡️', '瞬刺'],   ult: ['🌑', '影分身斬'] },
+    4:  { dfa: ['🏹', '穿空箭'], dua: ['🎵', '魔王笛'], dda: ['🖐️', '降龍掌'], dfj: ['🎯', '五連矢'], ult: ['🏹', '箭雨風暴'] },
+    2:  { dfa: ['🔮', '氣功波'], dua: ['💚', '治療術'], dda: ['💿', '氣旋斬'], dfj: ['🛡️', '防護罩'], ult: ['✨', '聖光審判'] },
+    1:  { dfa: ['⚔️', '破空斬'], dua: ['👑', '霸王斬'], dda: ['💀', '鬼哭斬'], dfj: ['🐉', '屠龍斬'], ult: ['⚔️', '劍氣無雙'] },
+    30: { dfa: ['👊', '衝拳'],   dua: ['⬆️', '上勾拳'], dda: ['💥', '重砸'],   dfj: ['💨', '突進'],   ult: ['💥', '狂暴亂擊'] }
   }
 
   const DEFAULT_SKILLS = {
     dfa: ['🔥', '氣功'],
     dua: ['⬆️', '上技'],
     dda: ['⬇️', '下技'],
-    dfj: ['✨', '特技']
+    dfj: ['✨', '特技'],
+    ult: ['🌟', 'EX奧義']
   }
 
   function haptic(ms) {
@@ -160,7 +161,7 @@ define(['LF/util'], function (util) {
   TC.prototype.updateSkillLabels = function (charId) {
     const $ = this
     const set = CHAR_SKILLS[charId] || DEFAULT_SKILLS
-    ;['dfa', 'dua', 'dda', 'dfj'].forEach(function (id) {
+    ;['dfa', 'dua', 'dda', 'dfj', 'ult'].forEach(function (id) {
       const btn = $.skillButtons[id]
       if (!btn || !set[id]) return
       const iconEl = btn.querySelector('.orb-icon')
@@ -181,6 +182,15 @@ define(['LF/util'], function (util) {
         btn.classList.toggle('low-mp', lowMp)
       }
     })
+    // Update EX Awakening Ultimate orb live gauge
+    const ultBtn = $.skillButtons.ult
+    if (ultBtn && activePlayerRef.match && activePlayerRef.match.modern_fx) {
+      const ex = Math.max(0, Math.min(100, Math.round(activePlayerRef.match.modern_fx.exGauge || 0)))
+      ultBtn.style.setProperty('--ex-pct', ex + '%')
+      const pctEl = ultBtn.querySelector('.ult-pct')
+      if (pctEl) pctEl.textContent = ex >= 100 ? 'EX!' : (ex + '%')
+      ultBtn.classList.toggle('ult-ready', ex >= 100)
+    }
   }
 
   TC.prototype.buildGamepadUI = function () {
@@ -194,37 +204,74 @@ define(['LF/util'], function (util) {
     root.addEventListener('contextmenu', function (e) { e.preventDefault() }, { passive: false })
 
     // =====================================================
-    // LEFT: Dynamic Floating Analog Thumbstick (ARPG Style)
+    // LEFT COLUMN: EX Awakening Ultimate Orb + Fixed Circular Joystick
     // =====================================================
+    const leftCol = document.createElement('div')
+    leftCol.className = 'joy-col'
+    root.appendChild(leftCol)
+
+    // EX Awakening Ultimate Orb (Golden Burst Skill)
+    const ultBtn = document.createElement('button')
+    ultBtn.type = 'button'
+    ultBtn.className = 'ex-ult-orb'
+    ultBtn.setAttribute('data-skill', 'ult')
+    ultBtn.style.setProperty('--ex-pct', '55%')
+    ultBtn.innerHTML =
+      '<div class="ult-ring"></div>' +
+      '<div class="ult-core">' +
+        '<span class="orb-icon">🐉</span>' +
+        '<span class="orb-name">蒼龍破空</span>' +
+        '<span class="ult-pct">55%</span>' +
+      '</div>'
+    leftCol.appendChild(ultBtn)
+    $.skillButtons.ult = ultBtn
+
+    ultBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault()
+      e.stopPropagation()
+      ultBtn.classList.add('pressed')
+      if (activePlayerRef && activePlayerRef.match && activePlayerRef.match.modern_fx) {
+        const fired = activePlayerRef.match.modern_fx.triggerUltimate()
+        if (fired) {
+          haptic(28)
+          $.updateMpStates()
+        } else {
+          haptic(6)
+        }
+      }
+    }, { passive: false })
+    ultBtn.addEventListener('pointerup', function () { ultBtn.classList.remove('pressed') })
+    ultBtn.addEventListener('pointercancel', function () { ultBtn.classList.remove('pressed') })
+
+    // Fixed Circular Analog Joystick (anchored steady circular pad)
     const joyZone = document.createElement('div')
     joyZone.className = 'joy-touch-area'
     joyZone.innerHTML =
       '<div class="joy-ring">' +
         '<div class="joy-arc-glow"></div>' +
         '<div class="joy-sprint-badge">RUN</div>' +
-        '<div class="joy-ticks">' +
-          '<span class="jt-up"></span>' +
-          '<span class="jt-down"></span>' +
-          '<span class="jt-left"></span>' +
-          '<span class="jt-right"></span>' +
+        '<div class="joy-chevrons">' +
+          '<span class="jc-up">▲</span>' +
+          '<span class="jc-down">▼</span>' +
+          '<span class="jc-left">◀</span>' +
+          '<span class="jc-right">▶</span>' +
         '</div>' +
         '<div class="joy-thumb"></div>' +
       '</div>'
-    root.appendChild(joyZone)
+    leftCol.appendChild(joyZone)
 
     const joyRing = joyZone.querySelector('.joy-ring')
     const joyThumb = joyZone.querySelector('.joy-thumb')
     const joyArcGlow = joyZone.querySelector('.joy-arc-glow')
     let joyPointerId = null
-    let originX = 0
-    let originY = 0
-    let baseCenterX = 0
-    let baseCenterY = 0
 
     function updateJoystick(clientX, clientY) {
-      const maxR = (joyRing.offsetWidth || 128) * 0.42
-      let dx = clientX - originX
-      let dy = clientY - originY
+      const rect = joyRing.getBoundingClientRect()
+      const cx = rect.left + rect.width / 2
+      const cy = rect.top + rect.height / 2
+      const maxR = (rect.width || 128) * 0.41
+      const dx = clientX - cx
+      const dy = clientY - cy
       const dist = Math.hypot(dx, dy)
       let clampedDx = dx
       let clampedDy = dy
@@ -234,7 +281,7 @@ define(['LF/util'], function (util) {
       }
       joyThumb.style.transform = 'translate(' + clampedDx.toFixed(1) + 'px, ' + clampedDy.toFixed(1) + 'px)'
 
-      const deadzone = maxR * 0.24
+      const deadzone = maxR * 0.22
       const next = { up: false, down: false, left: false, right: false }
       let sprinting = false
 
@@ -249,7 +296,7 @@ define(['LF/util'], function (util) {
         if (angleDeg >= 22.5 && angleDeg <= 157.5) next.down = true
         if (angleDeg <= -22.5 && angleDeg >= -157.5) next.up = true
 
-        // Outer-rim Auto-Sprint (real mobile ARPG feel: push thumbstick fully left/right to sprint!)
+        // Outer-rim Auto-Sprint: push circular thumbstick to outer left/right edge to run!
         const horizDominant = Math.abs(dx) > Math.abs(dy) * 1.15
         if (dist >= maxR * 0.86 && horizDominant) {
           const dir = dx > 0 ? 'right' : 'left'
@@ -272,6 +319,10 @@ define(['LF/util'], function (util) {
       $.touchState.down = next.down ? 1 : 0
       $.touchState.left = next.left ? 1 : 0
       $.touchState.right = next.right ? 1 : 0
+      joyRing.classList.toggle('dir-up', next.up)
+      joyRing.classList.toggle('dir-down', next.down)
+      joyRing.classList.toggle('dir-left', next.left)
+      joyRing.classList.toggle('dir-right', next.right)
       joyRing.classList.toggle('sprinting', sprinting)
       if (!$.sync) $.fetch()
     }
@@ -279,10 +330,9 @@ define(['LF/util'], function (util) {
     function resetJoystick() {
       joyPointerId = null
       $.autoSprintDir = null
-      joyRing.style.transform = 'translate(0px, 0px)'
       joyThumb.style.transform = 'translate(0px, 0px)'
       joyArcGlow.style.opacity = '0'
-      joyRing.classList.remove('active', 'sprinting')
+      joyRing.classList.remove('active', 'sprinting', 'dir-up', 'dir-down', 'dir-left', 'dir-right')
       $.joyDir = { up: false, down: false, left: false, right: false }
       $.touchState.up = 0
       $.touchState.down = 0
@@ -296,19 +346,6 @@ define(['LF/util'], function (util) {
       e.preventDefault()
       joyPointerId = e.pointerId
       try { joyZone.setPointerCapture(e.pointerId) } catch (err) { }
-
-      // Floating dynamic center: shift ring smoothly to where thumb lands (clamped within touch area)
-      const zoneRect = joyZone.getBoundingClientRect()
-      const ringW = joyRing.offsetWidth || 128
-      baseCenterX = zoneRect.left + zoneRect.width / 2
-      baseCenterY = zoneRect.top + zoneRect.height / 2
-      const maxShiftX = Math.max(0, (zoneRect.width - ringW) / 2 - 4)
-      const maxShiftY = Math.max(0, (zoneRect.height - ringW) / 2 - 4)
-      const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, e.clientX - baseCenterX))
-      const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, e.clientY - baseCenterY))
-      originX = baseCenterX + shiftX
-      originY = baseCenterY + shiftY
-      joyRing.style.transform = 'translate(' + shiftX.toFixed(1) + 'px, ' + shiftY.toFixed(1) + 'px)'
       joyRing.classList.add('active')
       updateJoystick(e.clientX, e.clientY)
     }, { passive: false })

@@ -264,6 +264,57 @@ define(['LF/global'], function (Global) {
           ]
         }
       ]
+    },
+    {
+      id: 6,
+      code: '6-1',
+      name: '賽博競技場',
+      enName: 'Neon Cyber Arena',
+      bgId: 1, // CUHK width 1600 with Neon Cyber Arena FX overlay
+      badge: 'NEW 霓虹現代',
+      desc: '霓虹雨夜現代戰場！全明星頭目連戰與 EX 奧義對決',
+      bossName: '異次元四天王 (Firen / Freeze / Louis / Davis)',
+      waves: [
+        {
+          triggerX: 0,
+          zoneMin: 0,
+          zoneMax: 880,
+          weapons: [213, 101],
+          dropBeer: true,
+          enemies: [
+            { id: 5, hp: 360, ai: 4, name: 'Cyber Rudolf' },
+            { id: 1, hp: 380, ai: 1, name: 'Cyber Deep' },
+            { id: 4, hp: 340, ai: 1, name: 'Cyber Henry' }
+          ]
+        },
+        {
+          triggerX: 840,
+          zoneMin: 420,
+          zoneMax: 1280,
+          weapons: [213, 150],
+          dropMilk: true,
+          dropBeer: true,
+          enemies: [
+            { id: 7, hp: 440, ai: 1, name: 'Neo Firen' },
+            { id: 8, hp: 440, ai: 1, name: 'Neo Freeze' },
+            { id: 10, hp: 400, ai: 1, name: 'Neo Woody' }
+          ]
+        },
+        {
+          triggerX: 1180,
+          zoneMin: 800,
+          zoneMax: 1600,
+          isBoss: true,
+          weapons: [213, 101, 151],
+          dropMilk: true,
+          dropBeer: true,
+          enemies: [
+            { id: 6, hp: 560, ai: 1, name: 'BOSS Louis', isBoss: true },
+            { id: 11, hp: 520, ai: 1, name: 'BOSS Davis', isBoss: true },
+            { id: 7, hp: 480, ai: 1, name: 'BOSS Firen', isBoss: true }
+          ]
+        }
+      ]
     }
   ]
 
@@ -546,7 +597,9 @@ define(['LF/global'], function (Global) {
           setTimeout(function () {
             if (!$.match.destroyed) {
               $.match.time.paused = true
-              $.onStageClear($.getStats())
+              const stats = $.getStats()
+              saveStageRank(stats.stageId, stats.rank)
+              $.onStageClear(stats)
             }
           }, 1200)
         }
@@ -809,11 +862,37 @@ define(['LF/global'], function (Global) {
     })
   }
 
+  const PROGRESS_KEY = 'LF2Mobile/stage_progress_v1'
+  const RANK_SCORE = { C: 1, B: 2, A: 3, S: 4 }
+
+  function getStageProgress() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(PROGRESS_KEY)
+      return raw ? JSON.parse(raw) : {}
+    } catch (e) {
+      return {}
+    }
+  }
+
+  function saveStageRank(stageId, rank) {
+    try {
+      if (!window.localStorage) return
+      const prog = getStageProgress()
+      const prev = prog[stageId]
+      if (!prev || (RANK_SCORE[rank] || 0) >= (RANK_SCORE[prev] || 0)) {
+        prog[stageId] = rank
+        window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog))
+      }
+    } catch (e) { }
+  }
+
   return {
     STAGES: STAGES,
     DIFF_SCALE: DIFF_SCALE,
     getStageById: getStageById,
     getPreloadInfo: getPreloadInfo,
+    getStageProgress: getStageProgress,
+    saveStageRank: saveStageRank,
     StageController: StageController
   }
 })

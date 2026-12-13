@@ -40,13 +40,24 @@ define(['core/resourcemap', 'module'], function (resourcemap, module) {
       const img = new Image()
       img._loaded = false
       img._failed = false
+      img._retries = 0
       img._listeners = []
       img.onload = function () {
         img._loaded = true
+        img._failed = false
         const list = img._listeners.splice(0, img._listeners.length)
         for (let i = 0; i < list.length; i++) list[i](true)
       }
       img.onerror = function () {
+        if (img._retries < 2) {
+          img._retries++
+          const delay = img._retries * 280 + Math.floor(Math.random() * 140)
+          setTimeout(function () {
+            const sep = url.indexOf('?') >= 0 ? '&' : '?'
+            img.src = url + sep + '_r=' + img._retries
+          }, delay)
+          return
+        }
         img._failed = true
         const list = img._listeners.splice(0, img._listeners.length)
         for (let i = 0; i < list.length; i++) list[i](false)

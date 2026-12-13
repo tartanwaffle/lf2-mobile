@@ -85,6 +85,7 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
     $.manager.onReturnHome = function () {
       $.hideHUD()
       $.hideModal()
+      $.renderLauncher()
       $.showLauncher()
     }
 
@@ -127,12 +128,18 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
         '</button>'
     })
 
+    const progress = StageMode.getStageProgress ? StageMode.getStageProgress() : {}
     let stageCardsHtml = ''
     StageMode.STAGES.forEach(function (st) {
       const active = st.id === $.selectedStageId ? ' active' : ''
+      const cyberCls = st.id === 6 ? ' stage-cyber' : ''
+      const clearedRank = progress[st.id]
+      const badgeHtml = clearedRank
+        ? '<span class="sc-rank rank-' + clearedRank.toLowerCase() + '">★ ' + clearedRank + '</span>'
+        : (st.badge ? '<span class="sc-badge">' + st.badge + '</span>' : '')
       stageCardsHtml +=
-        '<button type="button" class="stage-card' + active + '" data-stage-id="' + st.id + '">' +
-          '<div class="sc-code">STAGE ' + st.code + '</div>' +
+        '<button type="button" class="stage-card' + active + cyberCls + '" data-stage-id="' + st.id + '">' +
+          '<div class="sc-top"><span class="sc-code">STAGE ' + st.code + '</span>' + badgeHtml + '</div>' +
           '<div class="sc-name">' + st.name + '</div>' +
           '<div class="sc-boss">BOSS: ' + st.bossName.split(' ')[0] + '</div>' +
         '</button>'
@@ -142,10 +149,10 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
       '<div class="mob-launcher-inner">' +
         '<header class="mob-header">' +
           '<div class="mob-brand">' +
-            '<span class="brand-badge">LF2</span>' +
+            '<span class="brand-badge">LF2 EX</span>' +
             '<div class="brand-text">' +
-              '<h1>小朋友齊打交 2 手機版</h1>' +
-              '<p>F.LF 開源引擎改版 · 橫向闖關 · iOS / Android 跨平台</p>' +
+              '<h1>小朋友齊打交 2 現代手機版</h1>' +
+              '<p>6 大闖關戰場 · EX 覺醒奧義 · 光影特效與人物氣場</p>' +
             '</div>' +
           '</div>' +
           '<div class="mob-header-btns">' +
