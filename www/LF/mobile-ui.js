@@ -288,9 +288,10 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
 
   MobileUI.prototype.updateHUD = function (d) {
     const $ = this
-    $.hud.querySelector('.sh-stage').textContent = 'STAGE ' + d.stageCode + ' ' + d.stageName
-    $.hud.querySelector('.sh-wave').textContent = 'WAVE ' + d.wave + '/' + d.totalWaves
-    $.hud.querySelector('.sh-enemies').textContent = '敵人 ' + d.enemiesLeft
+    const isPortrait = window.innerHeight > window.innerWidth
+    $.hud.querySelector('.sh-stage').textContent = (isPortrait ? '' : 'STAGE ') + d.stageCode + ' ' + d.stageName
+    $.hud.querySelector('.sh-wave').textContent = (isPortrait ? 'W' : 'WAVE ') + d.wave + '/' + d.totalWaves
+    $.hud.querySelector('.sh-enemies').textContent = (isPortrait ? '敵' : '敵人 ') + d.enemiesLeft
     $.hud.querySelector('.sh-kills').textContent = 'KO ' + d.kills
 
     const bossWrap = $.hud.querySelector('.boss-bar-wrap')

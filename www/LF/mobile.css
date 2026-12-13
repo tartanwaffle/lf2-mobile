@@ -858,214 +858,216 @@ html, body {
    PORTRAIT HANDHELD MODE (Vertical Smartphones, e.g. 390x844)
    Top 46px HUD bar + Crisp Upper Game Screen + Lower Gamepad Deck
    ========================================================= */
-body.portrait-mode .stage-hud-top {
-  top: max(6px, env(safe-area-inset-top));
-  left: 8px;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 4px;
-  max-width: calc(100vw - 148px);
-  overflow: hidden;
-}
+@media (orientation: portrait) {
+  .stage-hud-top {
+    top: max(7px, env(safe-area-inset-top));
+    left: 8px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: calc(100vw - 156px);
+    overflow: hidden;
+  }
 
-body.portrait-mode .sh-pill {
-  font-size: 10px;
-  padding: 3px 6px;
-  white-space: nowrap;
-}
+  .sh-pill {
+    font-size: 10px;
+    padding: 3px 6px;
+    white-space: nowrap;
+  }
 
-body.portrait-mode .mobile-topbar-actions {
-  top: max(6px, env(safe-area-inset-top));
-  right: 8px;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-}
+  .mobile-topbar-actions {
+    top: max(6px, env(safe-area-inset-top));
+    right: 8px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
 
-body.portrait-mode .top-action-btn {
-  padding: 5px 8px;
-  font-size: 13px;
-}
+  .top-action-btn {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
 
-body.portrait-mode .top-action-btn .ta-label,
-body.portrait-mode .top-btn-pad {
-  display: none;
-}
+  .top-action-btn .ta-label,
+  .top-btn-pad {
+    display: none;
+  }
 
-body.portrait-mode .boss-bar-wrap {
-  top: calc(var(--lf2-screen-bottom, 320px) - 42px);
-  width: min(320px, 86vw);
-  padding: 4px 8px;
-}
+  .boss-bar-wrap {
+    top: calc(var(--lf2-screen-bottom, 316px) - 40px);
+    width: min(320px, 86vw);
+    padding: 4px 8px;
+  }
 
-body.portrait-mode .wave-banner {
-  top: 18%;
-  font-size: 15px;
-  padding: 6px 20px;
-}
+  .wave-banner {
+    top: 18%;
+    font-size: 15px;
+    padding: 6px 20px;
+  }
 
-body.portrait-mode .go-indicator {
-  top: 22%;
-  right: 10px;
-  font-size: 16px;
-  padding: 5px 11px;
-}
+  .go-indicator {
+    top: 22%;
+    right: 10px;
+    font-size: 16px;
+    padding: 5px 11px;
+  }
 
-/* Dedicated Lower Handheld Console Gamepad Deck */
-body.portrait-mode .mobile-gamepad {
-  top: var(--lf2-screen-bottom, 320px);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: auto;
-  background: linear-gradient(180deg, #0d1733 0%, #070b18 100%);
-  border-top: 2px solid rgba(59, 130, 246, 0.35);
-  box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.45);
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr auto;
-  grid-template-areas:
-    "skills skills"
-    "joy    buttons"
-    "tip    tip";
-  align-items: center;
-  justify-items: center;
-  row-gap: 10px;
-  padding:
-    12px
-    max(10px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom))
-    max(10px, env(safe-area-inset-left));
-}
+  /* Dedicated Lower Handheld Console Gamepad Deck */
+  .mobile-gamepad {
+    top: var(--lf2-screen-bottom, 316px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: auto;
+    background: linear-gradient(180deg, #0d1733 0%, #070b18 100%);
+    border-top: 2px solid rgba(59, 130, 246, 0.35);
+    box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.45);
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "skills skills"
+      "joy    buttons"
+      "tip    tip";
+    align-items: center;
+    justify-items: center;
+    row-gap: 10px;
+    padding:
+      14px
+      max(10px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
 
-body.portrait-mode .skill-row {
-  grid-area: skills;
-  justify-self: stretch;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  width: 100%;
-  max-width: 460px;
-  margin: 0 auto;
-}
+  .skill-row {
+    grid-area: skills;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+  }
 
-body.portrait-mode .skill-btn {
-  min-width: 0;
-  padding: 9px 2px;
-  border-radius: 12px;
-}
-body.portrait-mode .skill-btn .sk-main {
-  font-size: 12px;
-}
-body.portrait-mode .skill-btn .sk-sub {
-  font-size: 9px;
-}
+  .skill-btn {
+    min-width: 0;
+    padding: 10px 2px;
+    border-radius: 12px;
+  }
+  .skill-btn .sk-main {
+    font-size: 12px;
+  }
+  .skill-btn .sk-sub {
+    font-size: 9px;
+  }
 
-body.portrait-mode .joy-zone {
-  grid-area: joy;
-  width: 152px;
-  height: 152px;
-  margin: 0;
-}
-body.portrait-mode .joy-base {
-  width: 140px;
-  height: 140px;
-}
-body.portrait-mode .joy-knob {
-  width: 56px;
-  height: 56px;
-}
+  .joy-zone {
+    grid-area: joy;
+    width: 152px;
+    height: 152px;
+    margin: 0;
+  }
+  .joy-base {
+    width: 140px;
+    height: 140px;
+  }
+  .joy-knob {
+    width: 56px;
+    height: 56px;
+  }
 
-/* Compact Ergonomic Triangle A / J / D for Narrow Phone Widths */
-body.portrait-mode .main-btn-cluster {
-  grid-area: buttons;
-  justify-self: center;
-  position: relative;
-  display: block;
-  width: 174px;
-  height: 156px;
-  margin: 0;
-}
+  /* Compact Ergonomic Triangle A / J / D for Narrow Phone Widths */
+  .main-btn-cluster {
+    grid-area: buttons;
+    justify-self: center;
+    position: relative;
+    display: block;
+    width: 174px;
+    height: 156px;
+    margin: 0;
+  }
 
-body.portrait-mode .btn-jump {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 64px;
-  height: 64px;
-  margin: 0;
-}
-body.portrait-mode .btn-jump.pressed {
-  transform: translateX(-50%) scale(0.9);
-}
+  .btn-jump {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 64px;
+    height: 64px;
+    margin: 0;
+  }
+  .btn-jump.pressed {
+    transform: translateX(-50%) scale(0.9);
+  }
 
-body.portrait-mode .btn-def {
-  position: absolute;
-  bottom: 8px;
-  left: 4px;
-  width: 62px;
-  height: 62px;
-}
+  .btn-def {
+    position: absolute;
+    bottom: 8px;
+    left: 4px;
+    width: 62px;
+    height: 62px;
+  }
 
-body.portrait-mode .btn-att {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 78px;
-  height: 78px;
-}
+  .btn-att {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 78px;
+    height: 78px;
+  }
 
-body.portrait-mode .portrait-deck-tip {
-  grid-area: tip;
-  display: block;
-  text-align: center;
-  font-size: 11px;
-  color: #93c5fd;
-  opacity: 0.78;
-  padding-bottom: 2px;
-}
+  .portrait-deck-tip {
+    grid-area: tip;
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    color: #93c5fd;
+    opacity: 0.78;
+    padding-bottom: 2px;
+  }
 
-/* Portrait Launcher Polish */
-body.portrait-mode .mob-launcher {
-  padding:
-    max(14px, env(safe-area-inset-top))
-    12px
-    max(18px, env(safe-area-inset-bottom))
-    12px;
-}
-body.portrait-mode .mob-header {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-body.portrait-mode .mob-header-btns {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-body.portrait-mode .hdr-btn {
-  padding: 8px 6px;
-  font-size: 12px;
-  text-align: center;
-}
-body.portrait-mode .stage-grid {
-  grid-template-columns: repeat(2, 1fr);
-}
-body.portrait-mode .mob-footer-bar {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-body.portrait-mode .opt-group {
-  justify-content: space-between;
-}
-body.portrait-mode .start-stage-btn {
-  width: 100%;
-  padding: 13px 20px;
-  font-size: 17px;
-}
-body.portrait-mode .web-controls-tip {
-  display: none;
+  /* Portrait Launcher Polish */
+  .mob-launcher {
+    padding:
+      max(14px, env(safe-area-inset-top))
+      12px
+      max(18px, env(safe-area-inset-bottom))
+      12px;
+  }
+  .mob-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .mob-header-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .hdr-btn {
+    padding: 8px 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .stage-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mob-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .opt-group {
+    justify-content: space-between;
+  }
+  .start-stage-btn {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 17px;
+  }
+  .web-controls-tip {
+    display: none;
+  }
 }

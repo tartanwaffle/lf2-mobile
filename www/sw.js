@@ -1,31 +1,9 @@
-/* LF2 Mobile PWA Service Worker — offline cache for www/ */
-const CACHE_NAME = 'lf2-mobile-web-v2'
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './third_party/require.js',
-  './game/game.js',
-  './game/buildinfo.js',
-  './LF/application.css',
-  './LF/mobile.css',
-  './LF/mobile-ui.js',
-  './LF/stagemode.js',
-  './LF/touchcontroller.js',
-  './LF/soundpack.js',
-  './LF2_19/lf2-data-bundle.js',
-  './LF2_19/sound/soundpack.mp3',
-  './LF2_19/sprite/icon.png'
-]
+/* LF2 Mobile PWA Service Worker — Network-first for code, Cache-first for media */
+const CACHE_NAME = 'lf2-mobile-web-v3'
+const MEDIA_EXT = /\.(png|jpg|jpeg|gif|svg|mp3|ogg|ico)$/i
 
 self.addEventListener('install', function (event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(CORE_ASSETS)
-    }).then(function () {
-      return self.skipWaiting()
-    })
-  )
+  self.skipWaiting()
 })
 
 self.addEventListener('activate', function (event) {
@@ -45,18 +23,32 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url)
   if (url.origin !== self.location.origin) return
 
-  event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached
-      return fetch(event.request).then(function (resp) {
+  if (MEDIA_EXT.test(url.pathname)) {
+    // Cache-first for sprites, backgrounds, and audio
+    event.respondWith(
+      caches.match(event.request).then(function (cached) {
+        if (cached) return cached
+        return fetch(event.request).then(function (resp) {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone()
+            caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy) })
+          }
+          return resp
+        })
+      })
+    )
+  } else {
+    // Network-first for HTML/CSS/JS so updates take effect immediately
+    event.respondWith(
+      fetch(event.request).then(function (resp) {
         if (resp && resp.status === 200) {
           const copy = resp.clone()
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(event.request, copy)
-          })
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy) })
         }
         return resp
+      }).catch(function () {
+        return caches.match(event.request)
       })
-    })
-  )
+    )
+  }
 })
