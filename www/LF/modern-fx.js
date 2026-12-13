@@ -316,16 +316,17 @@ define([], function () {
   }
 
   // Render modern cyber arena backdrop overlay (for Stage 6) + atmospheric lighting + character auras/bars/damage/combo
-  ModernFX.prototype.renderOverlay = function (ctx, offX, offY) {
+  ModernFX.prototype.renderOverlay = function (ctx, offX, offY, interpCamX, alpha) {
     const $ = this
     if (!ctx || !$.match.background) return
-    const camX = Math.round($.match.background.camerax || 0)
+    const camX = (typeof interpCamX === 'number') ? interpCamX : ($.match.background.camerax || 0)
+    const aFrac = (typeof alpha === 'number') ? alpha : 1
     const ox = offX || 0
     const oy = offY || 0
 
     ctx.save()
 
-    // Apply micro screen shake visually to our FX layer (and subtle canvas CSS shake)
+    // Apply micro screen shake visually to our FX layer
     if ($.shakeTime > 0) {
       const sx = (Math.random() - 0.5) * $.shakeAmp
       const sy = (Math.random() - 0.5) * $.shakeAmp
@@ -350,7 +351,7 @@ define([], function () {
       // Subtle futuristic neon skyline silhouettes along the horizon
       ctx.fillStyle = 'rgba(15, 23, 42, 0.34)'
       const skyStep = 72
-      const skyOff = -Math.round((camX * 0.25) % skyStep)
+      const skyOff = -((camX * 0.25) % skyStep)
       for (let i = -1; i < 14; i++) {
         const bx = skyOff + i * skyStep + ox
         const bh = 34 + ((Math.abs(i * 37 + 13) % 5) * 16)
@@ -378,7 +379,7 @@ define([], function () {
         ctx.stroke()
       }
       const gridStep = 80
-      const startX = -((camX) % gridStep)
+      const startX = -(camX % gridStep)
       ctx.strokeStyle = 'rgba(232, 121, 249, 0.24)'
       for (let gx = startX; gx < 820; gx += gridStep) {
         ctx.beginPath()
@@ -392,20 +393,28 @@ define([], function () {
       ctx.fillRect(ox, 128 + oy, 794, 422)
     }
 
-    // 2. Ground elemental glow rings & Floating Enemy HP bars
+    // 2. Ground elemental glow rings & Floating Enemy HP bars (sub-frame interpolated!)
     const player = $.match.human_player
     for (const uid in $.match.character) {
       const ch = $.match.character[uid]
       if (!ch || !ch.health || ch.health.hp <= 0 || !ch.ps) continue
-      const sx = Math.round(ch.ps.x - camX + ox)
-      const sz = Math.round(ch.ps.z + oy)
-      const sy = Math.round(ch.ps.z + ch.ps.y + oy)
+      let cx = ch.ps.x
+      let cy = ch.ps.y
+      let cz = ch.ps.z
+      if (ch._interp && Math.abs(cx - ch._interp.x) < 85 && Math.abs(cz - ch._interp.z) < 85) {
+        cx = ch._interp.x + (cx - ch._interp.x) * aFrac
+        cy = ch._interp.y + (cy - ch._interp.y) * aFrac
+        cz = ch._interp.z + (cz - ch._interp.z) * aFrac
+      }
+      const sx = cx - camX + ox
+      const sz = cz + oy
+      const sy = cz + cy + oy
       if (sx < -60 || sx > 860) continue
 
       // Subtle glowing feet ring under player (instant visual clarity in chaotic fights!)
       if (ch === player) {
         const fx = $.getCharFx(ch.id)
-        const pulse = 20 + Math.sin($.tick * 0.16) * 2.5
+        const pulse = 20 + Math.sin(($.tick + aFrac) * 0.16) * 2.5
         ctx.strokeStyle = $.exGauge >= 100 ? '#facc15' : fx.color
         ctx.lineWidth = $.exGauge >= 100 ? 2.6 : 1.8
         ctx.globalAlpha = 0.72
@@ -431,23 +440,24 @@ define([], function () {
     // 3. Shockwave rings
     for (let i = 0; i < $.shockwaves.length; i++) {
       const s = $.shockwaves[i]
-      const sx = Math.round(s.x - camX + ox)
-      const sz = Math.round(s.z + oy)
+      const sx = s.x - camX + ox
+      const sz = s.z + oy
+      const rSmooth = s.r + (s.maxR - s.r) * 0.28 * aFrac
       ctx.save()
       ctx.globalAlpha = Math.max(0, s.life / s.maxLife)
       ctx.strokeStyle = s.color
       ctx.lineWidth = s.lw
       ctx.beginPath()
-      ctx.ellipse(sx, sz, s.r, s.r * 0.36, 0, 0, Math.PI * 2)
+      ctx.ellipse(sx, sz, rSmooth, rSmooth * 0.36, 0, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
     }
 
-    // 4. Elemental / Hit Burst Particles
+    // 4. Elemental / Hit Burst Particles (smooth sub-frame extrapolated)
     for (let i = 0; i < $.particles.length; i++) {
       const p = $.particles[i]
-      const px = Math.round(p.x - camX + ox)
-      const py = Math.round(p.z + p.y + oy)
+      const px = (p.x + p.vx * aFrac) - camX + ox
+      const py = p.z + (p.y + p.vy * aFrac) + oy
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife)
       ctx.fillStyle = p.color
       ctx.beginPath()
@@ -461,26 +471,28 @@ define([], function () {
     ctx.strokeStyle = $.theme.particleColor
     for (let i = 0; i < $.ambient.length; i++) {
       const a = $.ambient[i]
+      const ax = a.x + a.vx * aFrac
+      const ay = a.y + a.vy * aFrac
       ctx.globalAlpha = a.alpha
       if ($.theme.type === 'cyber') {
         ctx.lineWidth = 1.2
         ctx.beginPath()
-        ctx.moveTo(a.x + ox, a.y + oy)
-        ctx.lineTo(a.x + a.vx * 2 + ox, a.y + 10 + oy)
+        ctx.moveTo(ax + ox, ay + oy)
+        ctx.lineTo(ax + a.vx * 2 + ox, ay + 10 + oy)
         ctx.stroke()
       } else {
         ctx.beginPath()
-        ctx.arc(a.x + Math.sin(a.phase) * 3 + ox, a.y + oy, a.size, 0, Math.PI * 2)
+        ctx.arc(ax + Math.sin(a.phase) * 3 + ox, ay + oy, a.size, 0, Math.PI * 2)
         ctx.fill()
       }
     }
     ctx.globalAlpha = 1
 
-    // 6. Floating Damage Numbers
+    // 6. Floating Damage Numbers (smooth sub-frame float)
     for (let i = 0; i < $.damageNumbers.length; i++) {
       const d = $.damageNumbers[i]
-      const dx = Math.round(d.x - camX + ox)
-      const dy = Math.round(d.z + d.y + oy)
+      const dx = d.x - camX + ox
+      const dy = d.z + (d.y - 1.35 * aFrac) + oy
       ctx.globalAlpha = Math.min(1, d.life / 12)
       const fsize = Math.round(14 * d.scale)
       ctx.font = '900 ' + fsize + 'px Arial, sans-serif'

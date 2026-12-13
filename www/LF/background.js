@@ -279,10 +279,7 @@ define(['core/util', 'LF/sprite-select', 'core/support', 'LF/global'], function 
   background.prototype.scroll = function (X) {
     const $ = this
     for (var i = 0; i < $.layers.length; i++) {
-      $.layers[i].sp.set_x_y(round(-(X * $.layers[i].ratio)), 0)
-    }
-    function round(x) {
-      if (i === 0) { return x | 0 } else { return x }
+      $.layers[i].sp.set_x_y(-(X * $.layers[i].ratio), 0)
     }
   }
 

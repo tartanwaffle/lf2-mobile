@@ -236,6 +236,13 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
         }
         //
         window.addEventListener('resize', onresize, false)
+        window.addEventListener('orientationchange', function () {
+          setTimeout(onresize, 80)
+          setTimeout(onresize, 260)
+        }, false)
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onresize, false)
+        }
         onresize()
       }
       function create_network_controllers(server, param) {
@@ -1265,10 +1272,12 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
             window_state.wide = false
             util.container.classList.remove('wideWindow')
           }
-          const isPortrait = window.innerHeight > window.innerWidth
+          const vw = (window.visualViewport && window.visualViewport.width) ? Math.round(window.visualViewport.width) : window.innerWidth
+          const vh = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : window.innerHeight
+          const isPortrait = vh > vw
           document.body.classList.toggle('portrait-mode', isPortrait)
           const portraitTopOffset = isPortrait ? 46 : 0
-          const portraitDeckMin = isPortrait ? 245 : 0
+          const portraitDeckMin = isPortrait ? (vh < 700 ? 226 : (vw >= 740 ? 290 : 250)) : 0
 
           let fratio = ratio
           if (typeof ratio !== 'number') {
@@ -1276,10 +1285,10 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
             const height = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('height'))
             this.width = width
             if (height > 100) { this.height = height }
-            const availW = window.innerWidth
+            const availW = vw
             const availH = isPortrait
-              ? Math.max(180, window.innerHeight - portraitTopOffset - portraitDeckMin)
-              : window.innerHeight
+              ? Math.max(180, vh - portraitTopOffset - portraitDeckMin)
+              : vh
             if (!landscape) {
               var ratioh = availH / this.height
               var ratiow = availW / this.width
@@ -1299,14 +1308,14 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
           const cw = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('width'))
           const ch = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('height'))
           if (!landscape) {
-            canx = window.innerWidth / 2 - cw / 2 * ratio
+            canx = vw / 2 - cw / 2 * ratio
             if (isPortrait) {
               cany = portraitTopOffset
             } else if (ch > 100) {
-              cany = Math.max(0, (window.innerHeight - ch * ratio) / 2)
+              cany = Math.max(0, (vh - ch * ratio) / 2)
             }
           } else {
-            cany = window.innerHeight / 2 - cw / 2 * ratio
+            cany = vh / 2 - cw / 2 * ratio
           }
           if (demax) { canx = 0; cany = 0 }
           document.documentElement.style.setProperty('--lf2-screen-bottom', Math.round(cany + (ch > 100 ? ch : 550) * ratio) + 'px')

@@ -1,10 +1,10 @@
 {
-  "name": "LF2 Mobile — 小朋友齊打交 2 手機版",
-  "short_name": "LF2 Mobile",
-  "description": "基於開源 F.LF 引擎改編的 LF2 手機版，支援橫屏虛擬搖桿、一鍵絕招與 5 關闖關模式",
+  "name": "LF2 EX — 小朋友齊打交 2 現代手機版",
+  "short_name": "LF2 EX",
+  "description": "小朋友齊打交 2 現代手機版，支援 iPhone / iPad 橫豎雙向遊玩、固定圓形搖桿、全角色一鍵招式、EX 覺醒奧義與 6 大闖關戰場",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#070b18",
   "theme_color": "#0a1026",
   "icons": [

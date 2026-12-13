@@ -141,6 +141,10 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
       if ($.time) {
         $.time.paused = true
         if ($.time.timer) network.clearInterval($.time.timer)
+        if ($.time.rafId && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame($.time.rafId)
+          $.time.rafId = null
+        }
       }
       $.destroyed = true
       $.stage_controller = null
@@ -239,41 +243,197 @@ define(['core/util', 'core/controller', 'LF/sprite-select',
         t: 0,
         paused: false,
         timer: null,
+        rafId: null,
         $fps: util.div('fps')
       }
       if (!$.time.$fps) $.calculate_fps = function () { }
-      $.time.timer = network.setInterval(function () { return $.frame() }, 1000 / Global.gameplay.framerate)
+
+      // Use VSync-locked 60/120fps requestAnimationFrame with fixed 30Hz LF2 logic + sub-frame interpolation
+      if (typeof requestAnimationFrame === 'function') {
+        const FIXED_STEP = 1000 / Global.gameplay.framerate
+        let lastTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+        let accumulator = 0
+
+        const loop = function (now) {
+          if ($.destroyed) return
+          $.time.rafId = requestAnimationFrame(loop)
+
+          const ts = (typeof now === 'number') ? now : Date.now()
+          let dt = ts - lastTime
+          lastTime = ts
+          if (dt < 0 || dt > 100) dt = FIXED_STEP
+
+          if ($.control) { $.control.fetch() }
+
+          if (!$.time.paused || $.time.paused === 'F2') {
+            accumulator += dt
+            let steps = 0
+            while (accumulator >= FIXED_STEP && steps < 3) {
+              $.snapshot_prev_positions()
+              $.step_logic()
+              if ($.destroyed) return
+              accumulator -= FIXED_STEP
+              steps++
+              if ($.time.paused === 'F2') {
+                $.time.paused = true
+                accumulator = 0
+                break
+              }
+            }
+            if (accumulator > FIXED_STEP * 2) accumulator = 0
+            const alpha = $.time.paused ? 1 : Math.max(0, Math.min(1, accumulator / FIXED_STEP))
+            $.render_frame(alpha)
+          } else {
+            accumulator = 0
+            if ($.time.$fps) {
+              $.time.$fps.value = 'paused'
+            }
+          }
+        }
+
+        // Kick off first logic tick + render immediately
+        $.snapshot_prev_positions()
+        $.step_logic()
+        if (!$.destroyed) {
+          $.render_frame(1)
+          $.time.rafId = requestAnimationFrame(loop)
+        }
+      } else {
+        $.time.timer = network.setInterval(function () { return $.frame() }, 1000 / Global.gameplay.framerate)
+      }
+    }
+
+    const INTERP_TYPES = ['character', 'attack', 'lightweapon', 'heavyweapon', 'weapon', 'drink']
+
+    match.prototype.snapshot_prev_positions = function () {
+      const $ = this
+      if ($.background && typeof $.background.camerax === 'number') {
+        $.background._prev_camerax = $.background.camerax
+      }
+      for (let t = 0; t < INTERP_TYPES.length; t++) {
+        const group = $[INTERP_TYPES[t]]
+        if (!group) continue
+        for (const uid in group) {
+          const o = group[uid]
+          if (!o || !o.ps) continue
+          if (!o._interp) {
+            o._interp = { sx: o.ps.sx, sy: o.ps.sy, sz: o.ps.sz, x: o.ps.x, y: o.ps.y, z: o.ps.z }
+          } else {
+            o._interp.sx = o.ps.sx
+            o._interp.sy = o.ps.sy
+            o._interp.sz = o.ps.sz
+            o._interp.x = o.ps.x
+            o._interp.y = o.ps.y
+            o._interp.z = o.ps.z
+          }
+        }
+      }
+    }
+
+    match.prototype.step_logic = function () {
+      const $ = this
+      for (const i in $.character) {
+        $.character[i].con.fetch()
+        $.character[i].combodec.frame()
+      }
+      if ($.destroyed) {
+        return
+      }
+      $.TU_trans()
+      if ($.time.t === 0) {
+        $.match_event('start')
+      }
+      $.time.t++
+      $.calculate_fps()
+    }
+
+    match.prototype.render_frame = function (alpha) {
+      const $ = this
+      const a = (typeof alpha === 'number') ? alpha : 1
+      const restored = []
+
+      // Apply smooth sub-frame interpolation to moving sprites & shadows (skipping teleports & hit-oscillation)
+      if (a < 0.999) {
+        for (let t = 0; t < INTERP_TYPES.length; t++) {
+          const group = $[INTERP_TYPES[t]]
+          if (!group) continue
+          for (const uid in group) {
+            const o = group[uid]
+            if (!o || !o.ps || !o.sp || !o._interp) continue
+            if (o.effect && o.effect.oscillate) continue
+            const prev = o._interp
+            const dx = o.ps.x - prev.x
+            const dz = o.ps.z - prev.z
+            const dy = o.ps.y - prev.y
+            if (Math.abs(dx) > 85 || Math.abs(dz) > 85 || Math.abs(dy) > 85) continue
+            if (dx === 0 && dy === 0 && dz === 0) continue
+
+            const origSx = o.sp.x
+            const origSy = o.sp.y
+            const ix = prev.sx + (o.ps.sx - prev.sx) * a
+            const iy = (prev.sy + prev.sz) + ((o.ps.sy + o.ps.sz) - (prev.sy + prev.sz)) * a
+            o.sp.set_x_y(ix, iy)
+
+            let origShaX = null
+            let origShaY = null
+            if (o.shadow && $.background && $.background.shadow) {
+              origShaX = o.shadow.x
+              origShaY = o.shadow.y
+              const shx = (prev.x + dx * a) - $.background.shadow.x
+              const shy = (prev.z + dz * a) - $.background.shadow.y
+              o.shadow.set_x_y(shx, shy)
+            }
+            restored.push([o, origSx, origSy, origShaX, origShaY])
+          }
+        }
+      }
+
+      // Smoothly interpolate background parallax camera between 30Hz ticks
+      let interpCamX = ($.background && typeof $.background.camerax === 'number') ? $.background.camerax : 0
+      let camShifted = false
+      if ($.background && typeof $.background._prev_camerax === 'number' && a < 0.999) {
+        const dCam = $.background.camerax - $.background._prev_camerax
+        if (Math.abs(dCam) > 0.01 && Math.abs(dCam) < 120) {
+          interpCamX = $.background._prev_camerax + dCam * a
+          $.background.scroll(interpCamX)
+          camShifted = true
+        }
+      }
+
+      $.manager.canvas.render()
+
+      if ($.modern_fx || $.stage_controller) {
+        const canvasEl = util.div('canvas')
+        if (canvasEl && canvasEl.getContext) {
+          const ctx = canvasEl.getContext('2d')
+          const offX = ($.manager.canvas && $.manager.canvas.x) ? $.manager.canvas.x : 0
+          const offY = ($.manager.background_layer && $.manager.background_layer.y) ? $.manager.background_layer.y : 0
+          if ($.modern_fx) $.modern_fx.renderOverlay(ctx, offX, offY, interpCamX, a)
+          if ($.stage_controller) $.stage_controller.renderOverlay(ctx, offX, offY)
+        }
+      }
+
+      // Restore exact physics sprite & camera positions immediately after draw
+      for (let i = 0; i < restored.length; i++) {
+        const r = restored[i]
+        r[0].sp.set_x_y(r[1], r[2])
+        if (r[3] !== null && r[0].shadow) {
+          r[0].shadow.set_x_y(r[3], r[4])
+        }
+      }
+      if (camShifted && $.background) {
+        $.background.scroll($.background.camerax)
+      }
     }
 
     match.prototype.frame = function () {
       const $ = this
       if ($.control) { $.control.fetch() }
       if (!$.time.paused || $.time.paused === 'F2') {
-        for (const i in $.character) {
-          $.character[i].con.fetch()
-          $.character[i].combodec.frame()
-        }
-        if ($.destroyed) {
-          return
-        }
-        $.TU_trans()
-        if ($.time.t === 0) {
-          $.match_event('start')
-        }
-        $.time.t++
-        $.manager.canvas.render()
-        if ($.modern_fx || $.stage_controller) {
-          const canvasEl = util.div('canvas')
-          if (canvasEl && canvasEl.getContext) {
-            const ctx = canvasEl.getContext('2d')
-            const offX = ($.manager.canvas && $.manager.canvas.x) ? $.manager.canvas.x : 0
-            const offY = ($.manager.background_layer && $.manager.background_layer.y) ? $.manager.background_layer.y : 0
-            if ($.modern_fx) $.modern_fx.renderOverlay(ctx, offX, offY)
-            if ($.stage_controller) $.stage_controller.renderOverlay(ctx, offX, offY)
-          }
-        }
-        $.calculate_fps()
-
+        $.snapshot_prev_positions()
+        $.step_logic()
+        if ($.destroyed) return
+        $.render_frame(1)
         if ($.time.paused === 'F2') {
           $.time.paused = true
         }

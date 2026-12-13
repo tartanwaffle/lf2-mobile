@@ -8,6 +8,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: #070b18;
   overscroll-behavior: none;
@@ -417,8 +418,31 @@ html, body {
   height: 54px;
   border: 2px solid rgba(255, 255, 255, 0.65);
 }
-.orb-skill .orb-icon { font-size: 15px; }
-.orb-skill .orb-name { font-size: 10px; }
+.orb-skill .orb-icon { font-size: 14px; }
+.orb-skill .orb-name { font-size: 9.5px; margin-top: 1px; }
+.orb-skill .orb-mp {
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #bae6fd;
+  opacity: 0.92;
+  margin-top: 1px;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+.orb-skill.low-mp .orb-mp {
+  color: #fca5a5;
+}
+
+@keyframes mpShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); border-color: #f87171; }
+  45% { transform: translateX(4px); border-color: #f87171; }
+  70% { transform: translateX(-3px); }
+}
+.wheel-orb.mp-shake {
+  animation: mpShake 0.28s ease-in-out;
+}
 
 .orb-sk1 {
   right: 170px;
@@ -1295,3 +1319,126 @@ html, body {
     display: none;
   }
 }
+
+/* =========================================================
+   COMPACT iPHONE PORTRAIT (e.g. iPhone SE 375x667, Mini 375x812)
+   ========================================================= */
+@media (orientation: portrait) and (max-width: 382px) {
+  .stage-hud-top {
+    max-width: calc(100vw - 134px);
+    gap: 3px;
+  }
+  .sh-pill {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+  .top-action-btn {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  .joy-col {
+    gap: 8px;
+  }
+  .ex-ult-orb {
+    width: 58px;
+    height: 58px;
+  }
+  .ex-ult-orb .orb-icon { font-size: 14px; }
+  .ex-ult-orb .orb-name { font-size: 7.5px; }
+  .ex-ult-orb .ult-pct { font-size: 7.5px; }
+
+  .joy-touch-area {
+    width: 130px;
+    height: 130px;
+  }
+  .joy-ring {
+    width: 116px;
+    height: 116px;
+  }
+  .joy-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .arpg-skill-wheel {
+    width: 202px;
+    height: 202px;
+  }
+  .orb-attack { right: 4px; bottom: 8px; width: 70px; height: 70px; }
+  .orb-attack .orb-icon { font-size: 22px; }
+  .orb-attack .orb-name { font-size: 10.5px; }
+  .orb-defend { right: 82px; bottom: 10px; width: 48px; height: 48px; }
+  .orb-jump { right: 78px; bottom: 80px; width: 48px; height: 48px; }
+  .orb-dash { right: 14px; bottom: 88px; width: 44px; height: 44px; }
+  .orb-skill { width: 46px; height: 46px; }
+  .orb-skill .orb-icon { font-size: 12.5px; }
+  .orb-skill .orb-name { font-size: 8.5px; }
+  .orb-skill .orb-mp { font-size: 7px; }
+  .orb-sk1 { right: 142px; bottom: 16px; }
+  .orb-sk2 { right: 136px; bottom: 72px; }
+  .orb-sk3 { right: 98px; bottom: 132px; }
+  .orb-sk4 { right: 40px; bottom: 148px; }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .mobile-gamepad.arpg-pad {
+    padding: 6px max(4px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  .portrait-deck-tip {
+    display: none;
+  }
+}
+
+/* =========================================================
+   iPHONE LANDSCAPE DYNAMIC ISLAND / NOTCH SAFE-AREA POLISH
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 450px) {
+  .stage-hud-top {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  .mobile-topbar-actions {
+    right: max(10px, env(safe-area-inset-right));
+  }
+  .mobile-gamepad.arpg-pad {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+/* =========================================================
+   iPAD PORTRAIT ERGONOMIC SCALING (e.g. 768x1024 / 820x1180)
+   ========================================================= */
+@media (orientation: portrait) and (min-width: 740px) {
+  .mobile-gamepad.arpg-pad {
+    padding: 16px 36px max(24px, env(safe-area-inset-bottom)) 36px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .joy-col {
+    justify-self: start;
+    gap: 16px;
+  }
+  .arpg-skill-wheel {
+    justify-self: end;
+    width: 244px;
+    height: 236px;
+  }
+  .ex-ult-orb { width: 72px; height: 72px; }
+  .joy-touch-area { width: 158px; height: 158px; }
+  .joy-ring { width: 140px; height: 140px; }
+  .joy-thumb { width: 54px; height: 54px; }
+  .orb-attack { right: 8px; bottom: 8px; width: 84px; height: 84px; }
+  .orb-defend { right: 102px; bottom: 12px; width: 56px; height: 56px; }
+  .orb-jump { right: 94px; bottom: 88px; width: 56px; height: 56px; }
+  .orb-dash { right: 20px; bottom: 104px; width: 52px; height: 52px; }
+  .orb-skill { width: 54px; height: 54px; }
+  .orb-sk1 { right: 170px; bottom: 20px; }
+  .orb-sk2 { right: 160px; bottom: 86px; }
+  .orb-sk3 { right: 118px; bottom: 150px; }
+  .orb-sk4 { right: 50px; bottom: 170px; }
+  .stage-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+

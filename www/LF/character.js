@@ -140,7 +140,9 @@ define(['LF/livingobject', 'LF/global', 'core/combodec', 'core/util', 'LF/util']
 
             if ($.match.time.t % 3 === 0) {
               if ($.health.mp < $.health.mp_full) {
-                $.health.mp += 1 + Math.floor(($.health.hp_full - ($.health.hp < $.health.hp_full ? $.health.hp : $.health.hp_full)) / 100)
+                const baseRegen = ($.con && $.con.type !== 'AIcontroller') ? 2 : 1
+                const lowHpBonus = Math.floor(($.health.hp_full - ($.health.hp < $.health.hp_full ? $.health.hp : $.health.hp_full)) / 100)
+                $.health.mp = Math.min($.health.mp_full, $.health.mp + baseRegen + lowHpBonus)
               }
             }
             // recovery

@@ -780,13 +780,27 @@ define(['LF/global'], function (Global) {
       ch.health.hp = ch.health.hp_full
       ch.health.hp_bound = ch.health.hp_full
       ch.health.mp = ch.health.mp_full
+      ch.health.fall = 0
+      ch.health.bdefend = 0
+      ch.effect.stuck = false
+      ch.effect.oscillate = 0
       ch.effect.blink = true
       ch.effect.super = true
       ch.effect.timein = 0
       ch.effect.timeout = 90
-      if (ch.trans) {
-        ch.trans.frame(0, 20)
+      if (ch.ps) {
+        ch.ps.y = 0
+        ch.ps.vx = 0
+        ch.ps.vy = 0
+        ch.ps.vz = 0
       }
+      if (ch.trans) {
+        if (ch.trans.set_wait) ch.trans.set_wait(0, 99)
+        ch.trans.frame(0, 99)
+        if (ch.trans.trans) ch.trans.trans()
+      }
+      if (ch.combodec && ch.combodec.clear) ch.combodec.clear()
+      if (ch.sp) ch.sp.show()
     }
     $.continuesUsed++
     $.stateTimer = 0

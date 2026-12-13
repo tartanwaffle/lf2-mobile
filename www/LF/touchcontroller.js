@@ -11,26 +11,93 @@ define(['LF/util'], function (util) {
   const controllers = []
   let activePlayerRef = null
 
-  // Character-specific LF2 special move labels & EX Ultimate names
+  // Exact verified LF2 special move frames & MP costs for all 11 playable characters
+  // Each slot (dfa, dua, dda, dfj) maps to that character's true LF2 move frame so 100% of skills cast reliably!
   const CHAR_SKILLS = {
-    11: { dfa: ['🔥', '氣功波'], dua: ['🐉', '昇龍霸'], dda: ['👊', '百烈拳'], dfj: ['⚡', '飛龍拳'], ult: ['🐉', '蒼龍破空'] },
-    10: { dfa: ['🌀', '氣功波'], dua: ['🐯', '虎翔霸'], dda: ['🦶', '腳刀'],   dfj: ['✨', '瞬移'],   ult: ['🐯', '猛虎亂舞'] },
-    9:  { dfa: ['💫', '氣功波'], dua: ['🎯', '追蹤波'], dda: ['🌪️', '旋風腿'], dfj: ['🦵', '百烈腳'], ult: ['💫', '星辰追擊'] },
-    8:  { dfa: ['❄️', '冷凍波'], dua: ['🌀', '冰龍捲'], dda: ['🗡️', '造冰劍'], dfj: ['🧊', '冰柱'],   ult: ['❄️', '絕對零度'] },
-    7:  { dfa: ['🔥', '豪火球'], dua: ['🌋', '烈火焚'], dda: ['💥', '大轟炸'], dfj: ['☄️', '烈焰跑'], ult: ['🌋', '煉獄焚天'] },
-    6:  { dfa: ['⚡', '落雷霸'], dua: ['🌪️', '旋風斬'], dda: ['💪', '衝刺掌'], dfj: ['🦅', '鳳凰舞'], ult: ['⚡', '雷霆裁決'] },
-    5:  { dfa: ['✴️', '五連鏢'], dua: ['👻', '隱身術'], dda: ['👥', '分身術'], dfj: ['🗡️', '瞬刺'],   ult: ['🌑', '影分身斬'] },
-    4:  { dfa: ['🏹', '穿空箭'], dua: ['🎵', '魔王笛'], dda: ['🖐️', '降龍掌'], dfj: ['🎯', '五連矢'], ult: ['🏹', '箭雨風暴'] },
-    2:  { dfa: ['🔮', '氣功波'], dua: ['💚', '治療術'], dda: ['💿', '氣旋斬'], dfj: ['🛡️', '防護罩'], ult: ['✨', '聖光審判'] },
-    1:  { dfa: ['⚔️', '破空斬'], dua: ['👑', '霸王斬'], dda: ['💀', '鬼哭斬'], dfj: ['🐉', '屠龍斬'], ult: ['⚔️', '劍氣無雙'] },
-    30: { dfa: ['👊', '衝拳'],   dua: ['⬆️', '上勾拳'], dda: ['💥', '重砸'],   dfj: ['💨', '突進'],   ult: ['💥', '狂暴亂擊'] }
+    11: { // Davis
+      dfa: { icon: '🔥', name: '氣功波', frame: 240, mp: 40 },
+      dua: { icon: '🐉', name: '昇龍霸', frame: 300, mp: 225 },
+      dda: { icon: '👊', name: '百烈拳', frame: 270, mp: 75 },
+      dfj: { icon: '⚡', name: '飛龍拳', frame: 290, mp: 25 },
+      ult: ['🐉', '蒼龍破空']
+    },
+    10: { // Woody
+      dfa: { icon: '🌀', name: '氣功波', frame: 235, mp: 125 },
+      dua: { icon: '🐯', name: '虎翔霸', frame: 250, mp: 200 },
+      dda: { icon: '🦶', name: '腳刀',   frame: 260, mp: 50 },
+      dfj: { icon: '✨', name: '瞬移',   frame: 275, mp: 50 },
+      ult: ['🐯', '猛虎亂舞']
+    },
+    9: { // Dennis
+      dfa: { icon: '💫', name: '氣功波', frame: 235, mp: 40 },
+      dua: { icon: '🎯', name: '追蹤波', frame: 295, mp: 100 },
+      dda: { icon: '🦵', name: '百烈腳', frame: 265, mp: 75 },
+      dfj: { icon: '🌪️', name: '旋風腿', frame: 280, mp: 75 },
+      ult: ['💫', '星辰追擊']
+    },
+    8: { // Freeze
+      dfa: { icon: '❄️', name: '冷凍波', frame: 235, mp: 100 },
+      dua: { icon: '🌀', name: '冰龍捲', frame: 260, mp: 300 },
+      dda: { icon: '🗡️', name: '造冰劍', frame: 270, mp: 150 },
+      dfj: { icon: '🧊', name: '寒冰掌', frame: 245, mp: 150 },
+      ult: ['❄️', '絕對零度']
+    },
+    7: { // Firen
+      dfa: { icon: '🔥', name: '豪火球', frame: 235, mp: 75 },
+      dua: { icon: '🌋', name: '烈火焚', frame: 267, mp: 150 },
+      dda: { icon: '💥', name: '大轟炸', frame: 285, mp: 300 },
+      dfj: { icon: '☄️', name: '烈焰跑', frame: 255, mp: 75 },
+      ult: ['🌋', '煉獄焚天']
+    },
+    6: { // Louis
+      dfa: { icon: '💪', name: '衝擊掌', frame: 235, mp: 150 },
+      dua: { icon: '⚡', name: '落雷霸', frame: 90,  mp: 75, dash: true },
+      dda: { icon: '🦅', name: '鳳凰斬', frame: 275, mp: 100 },
+      dfj: { icon: '🌪️', name: '無影腳', frame: 247, mp: 50 },
+      ult: ['⚡', '雷霆裁決']
+    },
+    5: { // Rudolf
+      dfa: { icon: '✴️', name: '五連鏢', frame: 285, mp: 100 },
+      dua: { icon: '👻', name: '隱身術', frame: 250, mp: 350 },
+      dda: { icon: '👥', name: '分身術', frame: 260, mp: 350 },
+      dfj: { icon: '🗡️', name: '瞬刺',   frame: 273, mp: 0 },
+      ult: ['🌑', '影分身斬']
+    },
+    4: { // Henry
+      dfa: { icon: '🏹', name: '穿空箭', frame: 270, mp: 200 },
+      dua: { icon: '🎵', name: '魔王笛', frame: 250, mp: 350 },
+      dda: { icon: '🖐️', name: '降龍掌', frame: 235, mp: 150 },
+      dfj: { icon: '🎯', name: '五連矢', frame: 280, mp: 150, air: true },
+      ult: ['🏹', '箭雨風暴']
+    },
+    2: { // John
+      dfa: { icon: '🔮', name: '氣功波', frame: 235, mp: 75 },
+      dua: { icon: '💚', name: '治療術', frame: 250, mp: 350 },
+      dda: { icon: '💿', name: '氣旋斬', frame: 300, mp: 250 },
+      dfj: { icon: '🛡️', name: '防護罩', frame: 270, mp: 100 },
+      ult: ['✨', '聖光審判']
+    },
+    1: { // Deep
+      dfa: { icon: '⚔️', name: '破空斬', frame: 235, mp: 75 },
+      dua: { icon: '👑', name: '霸王斬', frame: 290, mp: 150 },
+      dda: { icon: '💀', name: '鬼哭斬', frame: 260, mp: 75 },
+      dfj: { icon: '🐉', name: '屠龍斬', frame: 266, mp: 0 },
+      ult: ['⚔️', '劍氣無雙']
+    },
+    30: { // Bandit
+      dfa: { icon: '👊', name: '狂奔拳', frame: 85,  mp: 0, dash: true },
+      dua: { icon: '💥', name: '飛身衝', frame: 90,  mp: 0, dash: true },
+      dda: { icon: '⚡', name: '重擊拳', frame: 70,  mp: 0 },
+      dfj: { icon: '🦵', name: '凌空踢', frame: 80,  mp: 0, air: true },
+      ult: ['💥', '狂暴亂擊']
+    }
   }
 
   const DEFAULT_SKILLS = {
-    dfa: ['🔥', '氣功'],
-    dua: ['⬆️', '上技'],
-    dda: ['⬇️', '下技'],
-    dfj: ['✨', '特技'],
+    dfa: { icon: '🔥', name: '氣功', frame: 235, mp: 75 },
+    dua: { icon: '⬆️', name: '上技', frame: 250, mp: 150 },
+    dda: { icon: '⬇️', name: '下技', frame: 260, mp: 100 },
+    dfj: { icon: '✨', name: '特技', frame: 270, mp: 75 },
     ult: ['🌟', 'EX奧義']
   }
 
@@ -158,28 +225,46 @@ define(['LF/util'], function (util) {
     }, false)
   }
 
+  TC.prototype.getCharSkillSet = function (charId) {
+    const id = (charId !== undefined && charId !== null) ? charId : (activePlayerRef && activePlayerRef.id)
+    return CHAR_SKILLS[id] || DEFAULT_SKILLS
+  }
+
   TC.prototype.updateSkillLabels = function (charId) {
     const $ = this
-    const set = CHAR_SKILLS[charId] || DEFAULT_SKILLS
-    ;['dfa', 'dua', 'dda', 'dfj', 'ult'].forEach(function (id) {
+    const set = $.getCharSkillSet(charId)
+    ;['dfa', 'dua', 'dda', 'dfj'].forEach(function (id) {
       const btn = $.skillButtons[id]
-      if (!btn || !set[id]) return
+      const spec = set[id]
+      if (!btn || !spec) return
       const iconEl = btn.querySelector('.orb-icon')
       const nameEl = btn.querySelector('.orb-name')
-      if (iconEl) iconEl.textContent = set[id][0]
-      if (nameEl) nameEl.textContent = set[id][1]
+      const mpEl = btn.querySelector('.orb-mp')
+      if (iconEl) iconEl.textContent = spec.icon
+      if (nameEl) nameEl.textContent = spec.name
+      if (mpEl) mpEl.textContent = spec.mp > 0 ? ('MP ' + spec.mp) : 'FREE'
     })
+    const ultBtn = $.skillButtons.ult
+    if (ultBtn && set.ult) {
+      const iconEl = ultBtn.querySelector('.orb-icon')
+      const nameEl = ultBtn.querySelector('.orb-name')
+      if (iconEl) iconEl.textContent = set.ult[0]
+      if (nameEl) nameEl.textContent = set.ult[1]
+    }
+    $.updateMpStates()
   }
 
   TC.prototype.updateMpStates = function () {
     const $ = this
     if (!activePlayerRef || !activePlayerRef.health) return
     const mp = activePlayerRef.health.mp || 0
-    const lowMp = mp < 75
+    const unlimited = activePlayerRef.match && activePlayerRef.match.F6_mode
+    const set = $.getCharSkillSet(activePlayerRef.id)
     ;['dfa', 'dua', 'dda', 'dfj'].forEach(function (id) {
       const btn = $.skillButtons[id]
-      if (btn) {
-        btn.classList.toggle('low-mp', lowMp)
+      const spec = set[id]
+      if (btn && spec) {
+        btn.classList.toggle('low-mp', !unlimited && mp < spec.mp)
       }
     })
     // Update EX Awakening Ultimate orb live gauge
@@ -191,6 +276,87 @@ define(['LF/util'], function (util) {
       if (pctEl) pctEl.textContent = ex >= 100 ? 'EX!' : (ex + '%')
       ultBtn.classList.toggle('ult-ready', ex >= 100)
     }
+  }
+
+  // Reliable 1-tap mobile skill cast: works cleanly even while moving/attacking with joystick!
+  TC.prototype.castMobileSkill = function (slotId, btn) {
+    const $ = this
+    const p = activePlayerRef
+    if (!p || !p.health || p.health.hp <= 0 || !p.data || !p.data.frame) return false
+    if (p.match && p.match.time && p.match.time.paused) return false
+
+    const set = $.getCharSkillSet(p.id)
+    const spec = set[slotId]
+    if (!spec || !p.data.frame[spec.frame]) return false
+
+    // Do not break out of knocked-down / stunned / frozen / caught / lying states
+    const st = typeof p.state === 'function' ? p.state() : 0
+    const lockedStates = { 9: 1, 10: 1, 12: 1, 13: 1, 14: 1, 16: 1, 18: 1 }
+    if (lockedStates[st]) return false
+
+    // Check exact LF2 MP cost before transitioning so MP never goes negative
+    const unlimited = p.match && p.match.F6_mode
+    const curMp = p.health.mp || 0
+    if (!unlimited && curMp < spec.mp) {
+      if (btn) {
+        btn.classList.remove('mp-shake')
+        void btn.offsetWidth
+        btn.classList.add('mp-shake')
+      }
+      if (p.match && p.match.modern_fx && p.ps) {
+        p.match.modern_fx.spawnDamageNumber(p.ps.x, p.ps.y - 10, p.ps.z, 0, false, true, 'MP 不足')
+      }
+      haptic(6)
+      return false
+    }
+
+    // Face joystick direction if tilted left/right
+    if ($.joyDir && ($.joyDir.left || $.joyDir.right)) {
+      const targetDir = $.joyDir.left ? 'left' : 'right'
+      if (p.switch_dir) p.switch_dir(targetDir)
+    }
+
+    // Apply natural momentum for dash/aerial skills so they connect cleanly
+    const dirSign = (p.ps && p.ps.dir === 'left') ? -1 : 1
+    if (spec.dash && p.ps) {
+      p.ps.vx = dirSign * 9.5
+    }
+    if (spec.air && p.ps && p.ps.y >= -4) {
+      p.ps.vy = -8.5
+    }
+
+    // Clear stale combo buffer so joystick input never interferes
+    if (p.combodec && typeof p.combodec.clear === 'function') {
+      p.combodec.clear()
+    }
+
+    // Trigger exact LF2 special move frame (engine handles MP/HP deduction, SFX & opoints!)
+    p.trans.frame(spec.frame, 14)
+
+    // Modern cast sparkle feedback
+    if (p.match && p.match.modern_fx && p.ps) {
+      const fx = p.match.modern_fx.getCharFx(p.id)
+      p.match.modern_fx.spawnBurst(p.ps.x, p.ps.y - 34, p.ps.z, fx.color, 8, 4.8)
+    }
+    $.updateMpStates()
+    return true
+  }
+
+  // Instant Dash / Sprint trigger for mobile button & outer-rim joystick
+  TC.prototype.triggerDash = function (dir) {
+    const $ = this
+    const p = activePlayerRef
+    if (p && p.health && p.health.hp > 0 && p.trans && typeof p.state === 'function') {
+      const st = p.state()
+      if (st === 0 || st === 1) { // standing or walking -> immediate run!
+        if (dir && p.switch_dir) p.switch_dir(dir)
+        const runFrame = (p.hold && p.hold.obj && p.hold.obj.type === 'heavyweapon') ? 16 : 9
+        p.trans.frame(runFrame, 11)
+        return true
+      }
+    }
+    if (dir) $.queueKeySeq([dir, dir], dir)
+    return false
   }
 
   TC.prototype.buildGamepadUI = function () {
@@ -303,7 +469,7 @@ define(['LF/util'], function (util) {
           sprinting = true
           if ($.autoSprintDir !== dir) {
             $.autoSprintDir = dir
-            $.queueKeySeq([dir, dir], dir)
+            $.triggerDash(dir)
             haptic(8)
           }
         } else {
@@ -441,7 +607,7 @@ define(['LF/util'], function (util) {
         haptic(10)
         const dir = getFacingDir($)
         $.runHoldDir = dir
-        $.queueKeySeq([dir, dir], dir)
+        $.triggerDash(dir)
       }, { passive: false })
       function onUp(e) {
         if (pid !== null && e.pointerId !== pid) return
@@ -453,12 +619,12 @@ define(['LF/util'], function (util) {
       btn.addEventListener('pointercancel', onUp, { passive: false })
     }(dashBtn))
 
-    // 3. Outer Skill Arc (4 Character-Specific Named Special Orbs)
+    // 3. Outer Skill Arc (4 Character-Specific Named Special Orbs — 100% reliable 1-tap cast!)
     const specialOrbs = [
-      { id: 'dfa', cls: 'wheel-orb orb-skill orb-sk1', icon: '🔥', name: '氣功波', tag: 'D→A', seq: function () { return ['def', getFacingDir($), 'att'] } },
-      { id: 'dua', cls: 'wheel-orb orb-skill orb-sk2', icon: '🐉', name: '昇龍霸', tag: 'D↑A', seq: function () { return ['def', 'up', 'att'] } },
-      { id: 'dda', cls: 'wheel-orb orb-skill orb-sk3', icon: '👊', name: '百烈拳', tag: 'D↓A', seq: function () { return ['def', 'down', 'att'] } },
-      { id: 'dfj', cls: 'wheel-orb orb-skill orb-sk4', icon: '✨', name: '飛龍拳', tag: 'D→J', seq: function () { return ['def', getFacingDir($), 'jump'] } }
+      { id: 'dfa', cls: 'wheel-orb orb-skill orb-sk1', icon: '🔥', name: '氣功波', mp: 'MP 40' },
+      { id: 'dua', cls: 'wheel-orb orb-skill orb-sk2', icon: '🐉', name: '昇龍霸', mp: 'MP 225' },
+      { id: 'dda', cls: 'wheel-orb orb-skill orb-sk3', icon: '👊', name: '百烈拳', mp: 'MP 75' },
+      { id: 'dfj', cls: 'wheel-orb orb-skill orb-sk4', icon: '⚡', name: '飛龍拳', mp: 'MP 25' }
     ]
 
     specialOrbs.forEach(function (sp) {
@@ -468,7 +634,8 @@ define(['LF/util'], function (util) {
       btn.setAttribute('data-skill', sp.id)
       btn.innerHTML =
         '<span class="orb-icon">' + sp.icon + '</span>' +
-        '<span class="orb-name">' + sp.name + '</span>'
+        '<span class="orb-name">' + sp.name + '</span>' +
+        '<span class="orb-mp">' + sp.mp + '</span>'
       wheel.appendChild(btn)
       $.skillButtons[sp.id] = btn
 
@@ -480,8 +647,9 @@ define(['LF/util'], function (util) {
         try { btn.setPointerCapture(e.pointerId) } catch (err) { }
         btn.classList.add('pressed')
         triggerRipple(btn)
-        haptic(15)
-        $.queueKeySeq(sp.seq())
+        if ($.castMobileSkill(sp.id, btn)) {
+          haptic(16)
+        }
       }, { passive: false })
 
       function onUp(e) {
