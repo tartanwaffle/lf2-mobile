@@ -1,14 +1,37 @@
 /*\
  * touchcontroller.js
- * Upgraded Mobile Touch + Hybrid Keyboard Gamepad for LF2 Mobile (iOS / Android / PWA)
- * - Virtual 8-way analog joystick (multi-touch + pointer support)
- * - Classic A / J / D arcade buttons
- * - One-tap LF2 Special Combo buttons (D->A, D^A, DvA, D->J, RUN)
- * - Simultaneous keyboard support (WASD/Arrows + J/K/L or S/Q/Z)
+ * Modern Mobile Action Game Controller (ARPG / MOBA Style) for LF2 Mobile
+ * - Left: Dynamic Floating 8-Way Analog Thumbstick (snaps to thumb + outer-rim Auto-Sprint!)
+ * - Right: Curved Fan/Arc Skill Wheel centered around a large Primary Attack orb
+ *   - Inner ring: Defend (防禦), Jump (跳躍), Dash (衝刺)
+ *   - Outer arc: 4 Character-Specific Named LF2 Special Skill Orbs with live MP readiness glow
+ * - Simultaneous keyboard support (WASD/Arrows + J/K/L)
 \*/
 define(['LF/util'], function (util) {
   const controllers = []
   let activePlayerRef = null
+
+  // Character-specific LF2 special move labels for the 4 outer skill orbs
+  const CHAR_SKILLS = {
+    11: { dfa: ['🔥', '氣功波'], dua: ['🐉', '昇龍霸'], dda: ['👊', '百烈拳'], dfj: ['⚡', '飛龍拳'] },
+    10: { dfa: ['🌀', '氣功波'], dua: ['🐯', '虎翔霸'], dda: ['🦶', '腳刀'],   dfj: ['✨', '瞬移'] },
+    9:  { dfa: ['💫', '氣功波'], dua: ['🎯', '追蹤波'], dda: ['🌪️', '旋風腿'], dfj: ['🦵', '百烈腳'] },
+    8:  { dfa: ['❄️', '冷凍波'], dua: ['🌀', '冰龍捲'], dda: ['🗡️', '造冰劍'], dfj: ['🧊', '冰柱'] },
+    7:  { dfa: ['🔥', '豪火球'], dua: ['🌋', '烈火焚'], dda: ['💥', '大轟炸'], dfj: ['☄️', '烈焰跑'] },
+    6:  { dfa: ['⚡', '落雷霸'], dua: ['🌪️', '旋風斬'], dda: ['💪', '衝刺掌'], dfj: ['🦅', '鳳凰舞'] },
+    5:  { dfa: ['✴️', '五連鏢'], dua: ['👻', '隱身術'], dda: ['👥', '分身術'], dfj: ['🗡️', '瞬刺'] },
+    4:  { dfa: ['🏹', '穿空箭'], dua: ['🎵', '魔王笛'], dda: ['🖐️', '降龍掌'], dfj: ['🎯', '五連矢'] },
+    2:  { dfa: ['🔮', '氣功波'], dua: ['💚', '治療術'], dda: ['💿', '氣旋斬'], dfj: ['🛡️', '防護罩'] },
+    1:  { dfa: ['⚔️', '破空斬'], dua: ['👑', '霸王斬'], dda: ['💀', '鬼哭斬'], dfj: ['🐉', '屠龍斬'] },
+    30: { dfa: ['👊', '衝拳'],   dua: ['⬆️', '上勾拳'], dda: ['💥', '重砸'],   dfj: ['💨', '突進'] }
+  }
+
+  const DEFAULT_SKILLS = {
+    dfa: ['🔥', '氣功'],
+    dua: ['⬆️', '上技'],
+    dda: ['⬇️', '下技'],
+    dfj: ['✨', '特技']
+  }
 
   function haptic(ms) {
     try {
@@ -28,7 +51,6 @@ define(['LF/util'], function (util) {
     return 'right'
   }
 
-  // Hybrid keyboard bindings mapped to LF2 logical keys
   const KEYBOARD_MAP = {
     ArrowUp: 'up', KeyW: 'up',
     ArrowDown: 'down', KeyS: 'down', KeyX: 'down',
@@ -56,14 +78,16 @@ define(['LF/util'], function (util) {
     $.pause_state = false
     $.hidden = true
     $.state = {}
-    $.desired = {}
     $.kbState = {}
     $.touchState = {}
     $.joyDir = { up: false, down: false, left: false, right: false }
     $.runHoldDir = null
-    $.queuedEvents = [] // array of [key, down]
+    $.autoSprintDir = null
+    $.queuedEvents = []
     $.button = {}
+    $.skillButtons = {}
     $.el = null
+    $.mpCheckTick = 0
 
     if ($.config.layout === 'gamepad') {
       $.keys = ['up', 'down', 'left', 'right', 'def', 'jump', 'att']
@@ -96,6 +120,12 @@ define(['LF/util'], function (util) {
   }
   TC.setPlayerRef = function (ch) {
     activePlayerRef = ch || null
+    const charId = ch && ch.id
+    for (let i = 0; i < controllers.length; i++) {
+      if (controllers[i].updateSkillLabels) {
+        controllers[i].updateSkillLabels(charId)
+      }
+    }
   }
   TC.setCallbacks = function (cbs) {
     TC.callbacks = cbs || {}
@@ -127,81 +157,137 @@ define(['LF/util'], function (util) {
     }, false)
   }
 
+  TC.prototype.updateSkillLabels = function (charId) {
+    const $ = this
+    const set = CHAR_SKILLS[charId] || DEFAULT_SKILLS
+    ;['dfa', 'dua', 'dda', 'dfj'].forEach(function (id) {
+      const btn = $.skillButtons[id]
+      if (!btn || !set[id]) return
+      const iconEl = btn.querySelector('.orb-icon')
+      const nameEl = btn.querySelector('.orb-name')
+      if (iconEl) iconEl.textContent = set[id][0]
+      if (nameEl) nameEl.textContent = set[id][1]
+    })
+  }
+
+  TC.prototype.updateMpStates = function () {
+    const $ = this
+    if (!activePlayerRef || !activePlayerRef.health) return
+    const mp = activePlayerRef.health.mp || 0
+    const lowMp = mp < 75
+    ;['dfa', 'dua', 'dda', 'dfj'].forEach(function (id) {
+      const btn = $.skillButtons[id]
+      if (btn) {
+        btn.classList.toggle('low-mp', lowMp)
+      }
+    })
+  }
+
   TC.prototype.buildGamepadUI = function () {
     const $ = this
     const holder = util.div('touch_control_holder')
     const root = document.createElement('div')
-    root.className = 'mobile-gamepad'
+    root.className = 'mobile-gamepad arpg-pad'
     holder.appendChild(root)
     $.el = root
 
-    // Prevent iOS/Android long-press menu or zoom on gamepad controls
     root.addEventListener('contextmenu', function (e) { e.preventDefault() }, { passive: false })
 
-    // --- LEFT: Virtual Analog Joystick ---
+    // =====================================================
+    // LEFT: Dynamic Floating Analog Thumbstick (ARPG Style)
+    // =====================================================
     const joyZone = document.createElement('div')
-    joyZone.className = 'joy-zone'
+    joyZone.className = 'joy-touch-area'
     joyZone.innerHTML =
-      '<div class="joy-base">' +
-        '<div class="joy-arrows">' +
-          '<span class="ja-up">▲</span>' +
-          '<span class="ja-down">▼</span>' +
-          '<span class="ja-left">◀</span>' +
-          '<span class="ja-right">▶</span>' +
+      '<div class="joy-ring">' +
+        '<div class="joy-arc-glow"></div>' +
+        '<div class="joy-sprint-badge">RUN</div>' +
+        '<div class="joy-ticks">' +
+          '<span class="jt-up"></span>' +
+          '<span class="jt-down"></span>' +
+          '<span class="jt-left"></span>' +
+          '<span class="jt-right"></span>' +
         '</div>' +
-        '<div class="joy-knob"></div>' +
+        '<div class="joy-thumb"></div>' +
       '</div>'
     root.appendChild(joyZone)
 
-    const joyBase = joyZone.querySelector('.joy-base')
-    const joyKnob = joyZone.querySelector('.joy-knob')
+    const joyRing = joyZone.querySelector('.joy-ring')
+    const joyThumb = joyZone.querySelector('.joy-thumb')
+    const joyArcGlow = joyZone.querySelector('.joy-arc-glow')
     let joyPointerId = null
+    let originX = 0
+    let originY = 0
+    let baseCenterX = 0
+    let baseCenterY = 0
 
     function updateJoystick(clientX, clientY) {
-      const rect = joyBase.getBoundingClientRect()
-      const cx = rect.left + rect.width / 2
-      const cy = rect.top + rect.height / 2
-      const maxR = rect.width * 0.42
-      let dx = clientX - cx
-      let dy = clientY - cy
+      const maxR = (joyRing.offsetWidth || 128) * 0.42
+      let dx = clientX - originX
+      let dy = clientY - originY
       const dist = Math.hypot(dx, dy)
+      let clampedDx = dx
+      let clampedDy = dy
       if (dist > maxR) {
-        dx = (dx / dist) * maxR
-        dy = (dy / dist) * maxR
+        clampedDx = (dx / dist) * maxR
+        clampedDy = (dy / dist) * maxR
       }
-      joyKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)'
+      joyThumb.style.transform = 'translate(' + clampedDx.toFixed(1) + 'px, ' + clampedDy.toFixed(1) + 'px)'
 
-      const deadzone = rect.width * 0.14
+      const deadzone = maxR * 0.24
       const next = { up: false, down: false, left: false, right: false }
+      let sprinting = false
+
       if (dist > deadzone) {
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI) // -180..180
-        // 8-way generous directional sectors
-        if (angle >= -67.5 && angle <= 67.5) next.right = true
-        if (angle >= 112.5 || angle <= -112.5) next.left = true
-        if (angle >= 22.5 && angle <= 157.5) next.down = true
-        if (angle <= -22.5 && angle >= -157.5) next.up = true
+        const angleRad = Math.atan2(dy, dx)
+        const angleDeg = angleRad * (180 / Math.PI)
+        joyArcGlow.style.opacity = '1'
+        joyArcGlow.style.transform = 'rotate(' + (angleDeg + 90).toFixed(1) + 'deg)'
+
+        if (angleDeg >= -67.5 && angleDeg <= 67.5) next.right = true
+        if (angleDeg >= 112.5 || angleDeg <= -112.5) next.left = true
+        if (angleDeg >= 22.5 && angleDeg <= 157.5) next.down = true
+        if (angleDeg <= -22.5 && angleDeg >= -157.5) next.up = true
+
+        // Outer-rim Auto-Sprint (real mobile ARPG feel: push thumbstick fully left/right to sprint!)
+        const horizDominant = Math.abs(dx) > Math.abs(dy) * 1.15
+        if (dist >= maxR * 0.86 && horizDominant) {
+          const dir = dx > 0 ? 'right' : 'left'
+          sprinting = true
+          if ($.autoSprintDir !== dir) {
+            $.autoSprintDir = dir
+            $.queueKeySeq([dir, dir], dir)
+            haptic(8)
+          }
+        } else {
+          $.autoSprintDir = null
+        }
+      } else {
+        joyArcGlow.style.opacity = '0'
+        $.autoSprintDir = null
       }
+
       $.joyDir = next
       $.touchState.up = next.up ? 1 : 0
       $.touchState.down = next.down ? 1 : 0
       $.touchState.left = next.left ? 1 : 0
       $.touchState.right = next.right ? 1 : 0
-      joyZone.classList.toggle('dir-up', next.up)
-      joyZone.classList.toggle('dir-down', next.down)
-      joyZone.classList.toggle('dir-left', next.left)
-      joyZone.classList.toggle('dir-right', next.right)
+      joyRing.classList.toggle('sprinting', sprinting)
       if (!$.sync) $.fetch()
     }
 
     function resetJoystick() {
       joyPointerId = null
-      joyKnob.style.transform = 'translate(0px, 0px)'
+      $.autoSprintDir = null
+      joyRing.style.transform = 'translate(0px, 0px)'
+      joyThumb.style.transform = 'translate(0px, 0px)'
+      joyArcGlow.style.opacity = '0'
+      joyRing.classList.remove('active', 'sprinting')
       $.joyDir = { up: false, down: false, left: false, right: false }
       $.touchState.up = 0
       $.touchState.down = 0
       $.touchState.left = 0
       $.touchState.right = 0
-      joyZone.classList.remove('active', 'dir-up', 'dir-down', 'dir-left', 'dir-right')
       if (!$.sync) $.fetch()
     }
 
@@ -210,7 +296,20 @@ define(['LF/util'], function (util) {
       e.preventDefault()
       joyPointerId = e.pointerId
       try { joyZone.setPointerCapture(e.pointerId) } catch (err) { }
-      joyZone.classList.add('active')
+
+      // Floating dynamic center: shift ring smoothly to where thumb lands (clamped within touch area)
+      const zoneRect = joyZone.getBoundingClientRect()
+      const ringW = joyRing.offsetWidth || 128
+      baseCenterX = zoneRect.left + zoneRect.width / 2
+      baseCenterY = zoneRect.top + zoneRect.height / 2
+      const maxShiftX = Math.max(0, (zoneRect.width - ringW) / 2 - 4)
+      const maxShiftY = Math.max(0, (zoneRect.height - ringW) / 2 - 4)
+      const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, e.clientX - baseCenterX))
+      const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, e.clientY - baseCenterY))
+      originX = baseCenterX + shiftX
+      originY = baseCenterY + shiftY
+      joyRing.style.transform = 'translate(' + shiftX.toFixed(1) + 'px, ' + shiftY.toFixed(1) + 'px)'
+      joyRing.classList.add('active')
       updateJoystick(e.clientX, e.clientY)
     }, { passive: false })
 
@@ -231,73 +330,36 @@ define(['LF/util'], function (util) {
       resetJoystick()
     }, { passive: false })
 
-    // --- QUICK SPECIAL SKILLS ROW (Direct child for portrait full-width bar & landscape right stack) ---
-    const skillRow = document.createElement('div')
-    skillRow.className = 'skill-row'
-    root.appendChild(skillRow)
+    // =====================================================
+    // RIGHT: ARPG Curved Fan / Arc Skill Wheel
+    // =====================================================
+    const wheel = document.createElement('div')
+    wheel.className = 'arpg-skill-wheel'
+    root.appendChild(wheel)
 
-    const skills = [
-      { id: 'skill_run', label: '衝刺', sub: 'RUN', cls: 'skill-run', type: 'run' },
-      { id: 'skill_dfa', label: '氣功', sub: 'D→A', cls: 'skill-dfa', seq: function () { return ['def', getFacingDir($), 'att'] } },
-      { id: 'skill_dua', label: '上技', sub: 'D↑A', cls: 'skill-dua', seq: function () { return ['def', 'up', 'att'] } },
-      { id: 'skill_dda', label: '下技', sub: 'D↓A', cls: 'skill-dda', seq: function () { return ['def', 'down', 'att'] } },
-      { id: 'skill_dfj', label: '特技', sub: 'D→J', cls: 'skill-dfj', seq: function () { return ['def', getFacingDir($), 'jump'] } }
+    // Helper for spawning tap ripple visual effect
+    function triggerRipple(btn) {
+      btn.classList.remove('ripple-go')
+      void btn.offsetWidth
+      btn.classList.add('ripple-go')
+    }
+
+    // 1. Primary Attack Orb (Bottom-Right Anchor) + Inner Core Buttons (Defend, Jump, Dash)
+    const coreButtons = [
+      { key: 'att', icon: '⚔️', label: '攻擊', cls: 'wheel-orb orb-attack' },
+      { key: 'def', icon: '🛡️', label: '防禦', cls: 'wheel-orb orb-defend' },
+      { key: 'jump', icon: '⬆️', label: '跳躍', cls: 'wheel-orb orb-jump' }
     ]
 
-    skills.forEach(function (sk) {
+    coreButtons.forEach(function (cb) {
       const btn = document.createElement('button')
       btn.type = 'button'
-      btn.className = 'skill-btn ' + sk.cls
-      btn.innerHTML = '<span class="sk-main">' + sk.label + '</span><span class="sk-sub">' + sk.sub + '</span>'
-      skillRow.appendChild(btn)
-
-      let activePid = null
-      btn.addEventListener('pointerdown', function (e) {
-        e.preventDefault()
-        e.stopPropagation()
-        activePid = e.pointerId
-        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
-        btn.classList.add('pressed')
-        haptic(14)
-        if (sk.type === 'run') {
-          const dir = getFacingDir($)
-          $.runHoldDir = dir
-          $.queueKeySeq([dir, dir], dir)
-        } else {
-          $.queueKeySeq(sk.seq())
-        }
-      }, { passive: false })
-
-      function releaseSkill(e) {
-        if (activePid !== null && e.pointerId !== activePid) return
-        activePid = null
-        btn.classList.remove('pressed')
-        if (sk.type === 'run' && $.runHoldDir) {
-          $.runHoldDir = null
-        }
-      }
-      btn.addEventListener('pointerup', releaseSkill, { passive: false })
-      btn.addEventListener('pointercancel', releaseSkill, { passive: false })
-    })
-
-    // Main A / J / D arcade buttons
-    const mainRow = document.createElement('div')
-    mainRow.className = 'main-btn-cluster'
-    root.appendChild(mainRow)
-
-    const mainButtons = [
-      { key: 'def', label: 'D', sub: '防禦', cls: 'btn-def' },
-      { key: 'jump', label: 'J', sub: '跳躍', cls: 'btn-jump' },
-      { key: 'att', label: 'A', sub: '攻擊', cls: 'btn-att' }
-    ]
-
-    mainButtons.forEach(function (mb) {
-      const btn = document.createElement('button')
-      btn.type = 'button'
-      btn.className = 'arcade-btn ' + mb.cls
-      btn.innerHTML = '<span class="ab-key">' + mb.label + '</span><span class="ab-sub">' + mb.sub + '</span>'
-      mainRow.appendChild(btn)
-      $.button[mb.key] = { el: btn }
+      btn.className = cb.cls
+      btn.innerHTML =
+        '<span class="orb-icon">' + cb.icon + '</span>' +
+        '<span class="orb-name">' + cb.label + '</span>'
+      wheel.appendChild(btn)
+      $.button[cb.key] = { el: btn }
 
       const activePointers = new Set()
       btn.addEventListener('pointerdown', function (e) {
@@ -306,8 +368,9 @@ define(['LF/util'], function (util) {
         activePointers.add(e.pointerId)
         try { btn.setPointerCapture(e.pointerId) } catch (err) { }
         btn.classList.add('pressed')
-        $.touchState[mb.key] = 1
-        haptic(mb.key === 'att' ? 12 : 8)
+        triggerRipple(btn)
+        $.touchState[cb.key] = 1
+        haptic(cb.key === 'att' ? 14 : 9)
         if (!$.sync) $.fetch()
       }, { passive: false })
 
@@ -315,9 +378,79 @@ define(['LF/util'], function (util) {
         activePointers.delete(e.pointerId)
         if (activePointers.size === 0) {
           btn.classList.remove('pressed')
-          $.touchState[mb.key] = 0
+          $.touchState[cb.key] = 0
           if (!$.sync) $.fetch()
         }
+      }
+      btn.addEventListener('pointerup', onUp, { passive: false })
+      btn.addEventListener('pointercancel', onUp, { passive: false })
+    })
+
+    // 2. Dash / Sprint Orb (Inner Top)
+    const dashBtn = document.createElement('button')
+    dashBtn.type = 'button'
+    dashBtn.className = 'wheel-orb orb-dash'
+    dashBtn.innerHTML = '<span class="orb-icon">⚡</span><span class="orb-name">衝刺</span>'
+    wheel.appendChild(dashBtn)
+    ;(function (btn) {
+      let pid = null
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault()
+        e.stopPropagation()
+        pid = e.pointerId
+        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
+        btn.classList.add('pressed')
+        triggerRipple(btn)
+        haptic(10)
+        const dir = getFacingDir($)
+        $.runHoldDir = dir
+        $.queueKeySeq([dir, dir], dir)
+      }, { passive: false })
+      function onUp(e) {
+        if (pid !== null && e.pointerId !== pid) return
+        pid = null
+        btn.classList.remove('pressed')
+        $.runHoldDir = null
+      }
+      btn.addEventListener('pointerup', onUp, { passive: false })
+      btn.addEventListener('pointercancel', onUp, { passive: false })
+    }(dashBtn))
+
+    // 3. Outer Skill Arc (4 Character-Specific Named Special Orbs)
+    const specialOrbs = [
+      { id: 'dfa', cls: 'wheel-orb orb-skill orb-sk1', icon: '🔥', name: '氣功波', tag: 'D→A', seq: function () { return ['def', getFacingDir($), 'att'] } },
+      { id: 'dua', cls: 'wheel-orb orb-skill orb-sk2', icon: '🐉', name: '昇龍霸', tag: 'D↑A', seq: function () { return ['def', 'up', 'att'] } },
+      { id: 'dda', cls: 'wheel-orb orb-skill orb-sk3', icon: '👊', name: '百烈拳', tag: 'D↓A', seq: function () { return ['def', 'down', 'att'] } },
+      { id: 'dfj', cls: 'wheel-orb orb-skill orb-sk4', icon: '✨', name: '飛龍拳', tag: 'D→J', seq: function () { return ['def', getFacingDir($), 'jump'] } }
+    ]
+
+    specialOrbs.forEach(function (sp) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = sp.cls
+      btn.setAttribute('data-skill', sp.id)
+      btn.innerHTML =
+        '<span class="orb-icon">' + sp.icon + '</span>' +
+        '<span class="orb-name">' + sp.name + '</span>'
+      wheel.appendChild(btn)
+      $.skillButtons[sp.id] = btn
+
+      let pid = null
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault()
+        e.stopPropagation()
+        pid = e.pointerId
+        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
+        btn.classList.add('pressed')
+        triggerRipple(btn)
+        haptic(15)
+        $.queueKeySeq(sp.seq())
+      }, { passive: false })
+
+      function onUp(e) {
+        if (pid !== null && e.pointerId !== pid) return
+        pid = null
+        btn.classList.remove('pressed')
       }
       btn.addEventListener('pointerup', onUp, { passive: false })
       btn.addEventListener('pointercancel', onUp, { passive: false })
@@ -326,7 +459,7 @@ define(['LF/util'], function (util) {
     // Subtle portrait-only handheld console footer hint
     const deckTip = document.createElement('div')
     deckTip.className = 'portrait-deck-tip'
-    deckTip.textContent = '📱 橫轉手機可自動切換寬螢幕 ｜ 走過 🥛牛奶補血 · 🍺啤酒補魔'
+    deckTip.textContent = '搖桿推到底自動衝刺 · 橫轉手機即切寬螢幕戰鬥'
     root.appendChild(deckTip)
   }
 
@@ -399,7 +532,6 @@ define(['LF/util'], function (util) {
     })
   }
 
-  // Queue a crisp key sequence (e.g. ['def', 'right', 'att']) for combodec
   TC.prototype.queueKeySeq = function (seq, holdEndKey) {
     const $ = this
     for (let i = 0; i < seq.length; i++) {
@@ -413,9 +545,7 @@ define(['LF/util'], function (util) {
     if (!$.sync) $.fetch()
   }
 
-  TC.prototype.resize = function () {
-    // Handled responsively via CSS Flexbox & viewport units + safe-area insets
-  }
+  TC.prototype.resize = function () { }
 
   TC.prototype.paused = function (pause) {
     this.pause_state = !!pause
@@ -430,29 +560,24 @@ define(['LF/util'], function (util) {
   TC.prototype.hide = function () {
     this.hidden = true
     this.clear_states()
-    if (this.el) {
-      this.el.style.display = 'none'
-    }
+    if (this.el) this.el.style.display = 'none'
   }
 
   TC.prototype.show = function () {
     this.hidden = false
-    if (this.el) {
-      this.el.style.display = ''
-    }
+    if (this.el) this.el.style.display = ''
   }
 
   TC.prototype.restart = function () {
     this.clear_states()
-    if (this.config.layout === 'functionkey') {
-      this.paused(false)
-    }
+    if (this.config.layout === 'functionkey') this.paused(false)
   }
 
   TC.prototype.clear_states = function () {
     const $ = this
     $.queuedEvents.length = 0
     $.runHoldDir = null
+    $.autoSprintDir = null
     $.joyDir = { up: false, down: false, left: false, right: false }
     if ($.keys) {
       $.keys.forEach(function (k) {
@@ -477,28 +602,24 @@ define(['LF/util'], function (util) {
     const $ = this
     if (!TC.enabled) return
 
-    // 1. Flush queued combo / quick-skill events first (so combodec receives exact taps)
+    if ($.config.layout === 'gamepad' && ++$.mpCheckTick % 10 === 0) {
+      $.updateMpStates()
+    }
+
     if ($.queuedEvents.length > 0) {
       const evs = $.queuedEvents.splice(0, $.queuedEvents.length)
       for (let i = 0; i < evs.length; i++) {
         const k = evs[i][0]
         const down = evs[i][1]
-        if (down && $.state[k]) {
-          $.emitKey(k, 0)
-        }
-        if (down !== $.state[k]) {
-          $.emitKey(k, down)
-        }
+        if (down && $.state[k]) $.emitKey(k, 0)
+        if (down !== $.state[k]) $.emitKey(k, down)
       }
     }
 
-    // 2. Reconcile held touch + joystick + runHold + keyboard state
     for (let i = 0; i < $.keys.length; i++) {
       const k = $.keys[i]
       const down = ($.touchState[k] || $.kbState[k] || ($.runHoldDir === k)) ? 1 : 0
-      if (down !== $.state[k]) {
-        $.emitKey(k, down)
-      }
+      if (down !== $.state[k]) $.emitKey(k, down)
     }
   }
 

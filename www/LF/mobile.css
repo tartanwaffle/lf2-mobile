@@ -47,24 +47,18 @@ html, body {
   z-index: 40;
 }
 
-.mobile-gamepad {
+.mobile-gamepad.arpg-pad {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-rows: 1fr auto auto;
-  grid-template-areas:
-    ".   . ."
-    "joy . skills"
-    "joy . buttons";
-  align-items: end;
-  row-gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
   padding:
-    max(12px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(14px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
@@ -74,188 +68,253 @@ html, body {
   display: none;
 }
 
-/* Virtual Analog Joystick (Left) */
-.joy-zone {
-  grid-area: joy;
+/* =========================================================
+   LEFT: Floating Dynamic ARPG Analog Thumbstick
+   ========================================================= */
+.joy-touch-area {
   pointer-events: auto;
-  width: 146px;
-  height: 146px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   touch-action: none;
-  margin-bottom: 6px;
-}
-
-.joy-base {
   position: relative;
-  width: 132px;
-  height: 132px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(30, 58, 138, 0.32) 0%, rgba(15, 23, 42, 0.55) 75%);
-  border: 2px solid rgba(147, 197, 253, 0.42);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(59, 130, 246, 0.2);
+  width: 172px;
+  height: 172px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.joy-zone.active .joy-base {
-  border-color: rgba(251, 191, 36, 0.8);
-  box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), inset 0 0 18px rgba(251, 191, 36, 0.25);
-}
-
-.joy-arrows span {
-  position: absolute;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.35);
-  pointer-events: none;
-  transition: color 0.08s;
-}
-.joy-arrows .ja-up { top: 8px; left: 50%; transform: translateX(-50%); }
-.joy-arrows .ja-down { bottom: 8px; left: 50%; transform: translateX(-50%); }
-.joy-arrows .ja-left { left: 10px; top: 50%; transform: translateY(-50%); }
-.joy-arrows .ja-right { right: 10px; top: 50%; transform: translateY(-50%); }
-
-.joy-zone.dir-up .ja-up,
-.joy-zone.dir-down .ja-down,
-.joy-zone.dir-left .ja-left,
-.joy-zone.dir-right .ja-right {
-  color: #fbbf24;
-  text-shadow: 0 0 8px #fbbf24;
-}
-
-.joy-knob {
-  width: 54px;
-  height: 54px;
+.joy-ring {
+  position: relative;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f8fafc, #94a3b8 65%, #475569 100%);
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.52) 70%, rgba(56, 189, 248, 0.16) 100%);
+  border: 2px solid rgba(148, 163, 184, 0.42);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(56, 189, 248, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  will-change: transform;
+}
+
+.joy-ring.active {
+  border-color: rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35), inset 0 0 22px rgba(56, 189, 248, 0.24);
+}
+
+.joy-ring.sprinting {
+  border-color: rgba(251, 191, 36, 0.95);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.32);
+}
+
+/* Rotating directional highlight arc */
+.joy-arc-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #38bdf8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.08s;
+  filter: drop-shadow(0 0 6px #38bdf8);
+}
+
+.joy-ring.sprinting .joy-arc-glow {
+  border-top-color: #facc15;
+  filter: drop-shadow(0 0 8px #facc15);
+}
+
+.joy-sprint-badge {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+}
+
+.joy-ring.sprinting .joy-sprint-badge {
+  opacity: 1;
+}
+
+.joy-ticks span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.28);
+  pointer-events: none;
+}
+.joy-ticks .jt-up { top: 9px; left: 50%; transform: translateX(-50%); }
+.joy-ticks .jt-down { bottom: 9px; left: 50%; transform: translateX(-50%); }
+.joy-ticks .jt-left { left: 9px; top: 50%; transform: translateY(-50%); }
+.joy-ticks .jt-right { right: 9px; top: 50%; transform: translateY(-50%); }
+
+.joy-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(148, 163, 184, 0.88) 58%, rgba(51, 65, 85, 0.95) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(56, 189, 248, 0.35);
   will-change: transform;
   pointer-events: none;
 }
 
-/* Quick Special Skills Row */
-.skill-row {
-  grid-area: skills;
-  justify-self: end;
-  display: flex;
-  gap: 6px;
-  pointer-events: none;
-  flex-wrap: nowrap;
-}
-
-.skill-btn {
-  pointer-events: auto;
-  touch-action: none;
-  appearance: none;
-  user-select: none;
-  -webkit-user-select: none;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  border-radius: 12px;
-  padding: 5px 8px;
-  min-width: 48px;
-  background: rgba(15, 23, 42, 0.68);
-  backdrop-filter: blur(6px);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  transition: transform 0.06s, background 0.08s;
-}
-
-.skill-btn .sk-main {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-.skill-btn .sk-sub {
-  font-size: 9px;
-  opacity: 0.78;
-  font-weight: 700;
-  margin-top: 1px;
-}
-
-.skill-run { border-color: rgba(250, 204, 21, 0.65); background: rgba(113, 63, 18, 0.65); }
-.skill-dfa { border-color: rgba(249, 115, 22, 0.7); background: rgba(154, 52, 18, 0.68); }
-.skill-dua { border-color: rgba(192, 132, 252, 0.7); background: rgba(88, 28, 135, 0.68); }
-.skill-dda { border-color: rgba(244, 63, 94, 0.7); background: rgba(136, 19, 55, 0.68); }
-.skill-dfj { border-color: rgba(56, 189, 248, 0.7); background: rgba(12, 74, 110, 0.68); }
-
-.skill-btn.pressed {
-  transform: scale(0.91);
-  filter: brightness(1.35);
+.joy-ring.sprinting .joy-thumb {
+  background: radial-gradient(circle at 32% 28%, #fef08a, #f59e0b 62%, #b45309 100%);
   border-color: #fff;
 }
 
-/* Main A / J / D Buttons */
-.main-btn-cluster {
-  grid-area: buttons;
-  justify-self: end;
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
+/* =========================================================
+   RIGHT: Modern ARPG Curved Fan / Arc Skill Wheel
+   ========================================================= */
+.arpg-skill-wheel {
+  position: relative;
+  width: 236px;
+  height: 224px;
   pointer-events: none;
-  margin-bottom: 4px;
+  flex: 0 0 auto;
 }
 
-.arcade-btn {
+@keyframes orbRipple {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.72), 0 6px 18px rgba(0, 0, 0, 0.55); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0), 0 6px 18px rgba(0, 0, 0, 0.55); }
+}
+
+.wheel-orb {
+  position: absolute;
   pointer-events: auto;
   touch-action: none;
   appearance: none;
   user-select: none;
   -webkit-user-select: none;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.65);
   color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52), inset 0 2px 6px rgba(255, 255, 255, 0.35);
-  transition: transform 0.06s, filter 0.06s;
+  line-height: 1.05;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.32);
+  transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.08s, opacity 0.15s;
 }
 
-.arcade-btn .ab-key {
-  font-size: 22px;
-  font-weight: 900;
+.wheel-orb.pressed {
+  transform: scale(0.88);
+  filter: brightness(1.32);
+}
+
+.wheel-orb.ripple-go {
+  animation: orbRipple 0.28s ease-out;
+}
+
+.wheel-orb .orb-icon {
+  font-size: 16px;
   line-height: 1;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
-.arcade-btn .ab-sub {
+
+.wheel-orb .orb-name {
   font-size: 10px;
-  font-weight: 700;
-  opacity: 0.9;
+  font-weight: 900;
   margin-top: 2px;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
 }
 
-.btn-def {
-  width: 62px;
-  height: 62px;
-  background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb 70%, #1d4ed8);
+/* Primary Attack Anchor Orb (Bottom-Right) */
+.orb-attack {
+  right: 8px;
+  bottom: 8px;
+  width: 84px;
+  height: 84px;
+  border: 3px solid rgba(254, 215, 170, 0.92);
+  background: radial-gradient(circle at 32% 26%, #fdba74 0%, #ea580c 48%, #b91c1c 100%);
+  box-shadow: 0 0 22px rgba(234, 88, 12, 0.55), 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 2px 10px rgba(255, 255, 255, 0.45);
 }
-.btn-jump {
-  width: 66px;
-  height: 66px;
-  margin-bottom: 14px;
-  background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%, #15803d);
-}
-.btn-att {
-  width: 78px;
-  height: 78px;
-  background: radial-gradient(circle at 35% 30%, #fb923c, #ea580c 60%, #dc2626);
-  border-color: rgba(254, 215, 170, 0.85);
+.orb-attack .orb-icon { font-size: 26px; }
+.orb-attack .orb-name { font-size: 12px; }
+
+/* Inner Action Ring: Defend / Jump / Dash */
+.orb-defend {
+  right: 104px;
+  bottom: 12px;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(147, 197, 253, 0.85);
+  background: radial-gradient(circle at 32% 28%, rgba(96, 165, 250, 0.9), rgba(29, 78, 216, 0.85));
 }
 
-.arcade-btn.pressed {
-  transform: scale(0.9);
-  filter: brightness(1.3);
+.orb-jump {
+  right: 90px;
+  bottom: 78px;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(134, 239, 172, 0.85);
+  background: radial-gradient(circle at 32% 28%, rgba(74, 222, 128, 0.9), rgba(21, 128, 61, 0.85));
+}
+
+.orb-dash {
+  right: 22px;
+  bottom: 104px;
+  width: 52px;
+  height: 52px;
+  border: 2px solid rgba(253, 224, 71, 0.85);
+  background: radial-gradient(circle at 32% 28%, rgba(250, 204, 21, 0.88), rgba(161, 98, 7, 0.88));
+}
+
+/* Outer Skill Arc (4 Character-Specific Named Special Orbs) */
+.orb-skill {
+  width: 54px;
+  height: 54px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+}
+.orb-skill .orb-icon { font-size: 15px; }
+.orb-skill .orb-name { font-size: 10px; }
+
+.orb-sk1 {
+  right: 170px;
+  bottom: 18px;
+  border-color: rgba(251, 146, 60, 0.9);
+  background: radial-gradient(circle at 32% 28%, rgba(249, 115, 22, 0.86), rgba(124, 45, 18, 0.88));
+}
+.orb-sk2 {
+  right: 156px;
+  bottom: 82px;
+  border-color: rgba(192, 132, 252, 0.9);
+  background: radial-gradient(circle at 32% 28%, rgba(168, 85, 247, 0.86), rgba(88, 28, 135, 0.88));
+}
+.orb-sk3 {
+  right: 116px;
+  bottom: 140px;
+  border-color: rgba(251, 113, 133, 0.9);
+  background: radial-gradient(circle at 32% 28%, rgba(244, 63, 94, 0.86), rgba(136, 19, 55, 0.88));
+}
+.orb-sk4 {
+  right: 52px;
+  bottom: 164px;
+  border-color: rgba(56, 189, 248, 0.9);
+  background: radial-gradient(circle at 32% 28%, rgba(14, 165, 233, 0.86), rgba(12, 74, 110, 0.88));
+}
+
+/* Dim skill orbs slightly when MP is low */
+.orb-skill.low-mp {
+  opacity: 0.45;
+  filter: saturate(0.35);
 }
 
 /* Top-Right Action Toolbar (Pause / Sound / Menu) */
@@ -805,14 +864,27 @@ html, body {
 
 /* Compact responsive adjustments for small landscape phones */
 @media (max-height: 440px) {
-  .joy-zone { width: 120px; height: 120px; }
-  .joy-base { width: 108px; height: 108px; }
-  .joy-knob { width: 44px; height: 44px; }
-  .btn-def { width: 52px; height: 52px; }
-  .btn-jump { width: 56px; height: 56px; margin-bottom: 10px; }
-  .btn-att { width: 66px; height: 66px; }
-  .skill-btn { padding: 4px 6px; min-width: 42px; }
-  .skill-btn .sk-main { font-size: 11px; }
+  .joy-touch-area { width: 152px; height: 152px; }
+  .joy-ring { width: 112px; height: 112px; }
+  .joy-thumb { width: 44px; height: 44px; }
+
+  .arpg-skill-wheel {
+    width: 214px;
+    height: 204px;
+  }
+  .orb-attack { right: 6px; bottom: 6px; width: 74px; height: 74px; }
+  .orb-attack .orb-icon { font-size: 22px; }
+  .orb-attack .orb-name { font-size: 11px; }
+  .orb-defend { right: 90px; bottom: 10px; width: 50px; height: 50px; }
+  .orb-jump { right: 78px; bottom: 68px; width: 50px; height: 50px; }
+  .orb-dash { right: 18px; bottom: 92px; width: 46px; height: 46px; }
+  .orb-skill { width: 48px; height: 48px; }
+  .orb-skill .orb-icon { font-size: 13px; }
+  .orb-skill .orb-name { font-size: 9px; }
+  .orb-sk1 { right: 150px; bottom: 16px; }
+  .orb-sk2 { right: 138px; bottom: 72px; }
+  .orb-sk3 { right: 102px; bottom: 124px; }
+  .orb-sk4 { right: 44px; bottom: 146px; }
 
   .mob-launcher { padding: 6px 12px; }
   .mob-launcher-inner { gap: 6px; }
@@ -856,7 +928,7 @@ html, body {
 
 /* =========================================================
    PORTRAIT HANDHELD MODE (Vertical Smartphones, e.g. 390x844)
-   Top 46px HUD bar + Crisp Upper Game Screen + Lower Gamepad Deck
+   Top 46px HUD bar + Upper Game Screen + Lower ARPG Controller Deck
    ========================================================= */
 @media (orientation: portrait) {
   .stage-hud-top {
@@ -866,7 +938,7 @@ html, body {
     align-items: center;
     flex-wrap: nowrap;
     gap: 4px;
-    max-width: calc(100vw - 156px);
+    max-width: calc(100vw - 148px);
     overflow: hidden;
   }
 
@@ -913,109 +985,64 @@ html, body {
     padding: 5px 11px;
   }
 
-  /* Dedicated Lower Handheld Console Gamepad Deck */
-  .mobile-gamepad {
+  /* Dedicated Lower ARPG Mobile Controller Deck */
+  .mobile-gamepad.arpg-pad {
     top: var(--lf2-screen-bottom, 316px);
     left: 0;
     right: 0;
     bottom: 0;
     pointer-events: auto;
-    background: linear-gradient(180deg, #0d1733 0%, #070b18 100%);
-    border-top: 2px solid rgba(59, 130, 246, 0.35);
-    box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.45);
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1fr auto;
+    background: radial-gradient(ellipse at 50% 0%, #121f42 0%, #070b18 75%);
+    border-top: 2px solid rgba(56, 189, 248, 0.32);
+    box-shadow: inset 0 12px 28px rgba(0, 0, 0, 0.45);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
     grid-template-areas:
-      "skills skills"
-      "joy    buttons"
-      "tip    tip";
+      "joy wheel"
+      "tip tip";
     align-items: center;
     justify-items: center;
-    row-gap: 10px;
+    column-gap: 4px;
     padding:
-      14px
-      max(10px, env(safe-area-inset-right))
+      10px
+      max(6px, env(safe-area-inset-right))
       max(14px, env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
+      max(6px, env(safe-area-inset-left));
   }
 
-  .skill-row {
-    grid-area: skills;
-    justify-self: stretch;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    width: 100%;
-    max-width: 460px;
-    margin: 0 auto;
-  }
-
-  .skill-btn {
-    min-width: 0;
-    padding: 10px 2px;
-    border-radius: 12px;
-  }
-  .skill-btn .sk-main {
-    font-size: 12px;
-  }
-  .skill-btn .sk-sub {
-    font-size: 9px;
-  }
-
-  .joy-zone {
+  .joy-touch-area {
     grid-area: joy;
-    width: 152px;
-    height: 152px;
-    margin: 0;
+    width: 156px;
+    height: 196px;
   }
-  .joy-base {
-    width: 140px;
-    height: 140px;
+  .joy-ring {
+    width: 122px;
+    height: 122px;
   }
-  .joy-knob {
-    width: 56px;
-    height: 56px;
-  }
-
-  /* Compact Ergonomic Triangle A / J / D for Narrow Phone Widths */
-  .main-btn-cluster {
-    grid-area: buttons;
-    justify-self: center;
-    position: relative;
-    display: block;
-    width: 174px;
-    height: 156px;
-    margin: 0;
+  .joy-thumb {
+    width: 48px;
+    height: 48px;
   }
 
-  .btn-jump {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 64px;
-    height: 64px;
-    margin: 0;
+  .arpg-skill-wheel {
+    grid-area: wheel;
+    width: 214px;
+    height: 214px;
   }
-  .btn-jump.pressed {
-    transform: translateX(-50%) scale(0.9);
-  }
-
-  .btn-def {
-    position: absolute;
-    bottom: 8px;
-    left: 4px;
-    width: 62px;
-    height: 62px;
-  }
-
-  .btn-att {
-    position: absolute;
-    bottom: 2px;
-    right: 2px;
-    width: 78px;
-    height: 78px;
-  }
+  .orb-attack { right: 4px; bottom: 10px; width: 76px; height: 76px; }
+  .orb-attack .orb-icon { font-size: 24px; }
+  .orb-attack .orb-name { font-size: 11px; }
+  .orb-defend { right: 88px; bottom: 12px; width: 52px; height: 52px; }
+  .orb-jump { right: 76px; bottom: 72px; width: 52px; height: 52px; }
+  .orb-dash { right: 16px; bottom: 96px; width: 48px; height: 48px; }
+  .orb-skill { width: 50px; height: 50px; }
+  .orb-skill .orb-icon { font-size: 14px; }
+  .orb-skill .orb-name { font-size: 9px; }
+  .orb-sk1 { right: 152px; bottom: 20px; }
+  .orb-sk2 { right: 140px; bottom: 78px; }
+  .orb-sk3 { right: 102px; bottom: 132px; }
+  .orb-sk4 { right: 44px; bottom: 154px; }
 
   .portrait-deck-tip {
     grid-area: tip;

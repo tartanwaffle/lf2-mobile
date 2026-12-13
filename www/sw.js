@@ -1,5 +1,5 @@
 /* LF2 Mobile PWA Service Worker — Network-first for code, Cache-first for media */
-const CACHE_NAME = 'lf2-mobile-web-v3'
+const CACHE_NAME = 'lf2-mobile-web-v4'
 const MEDIA_EXT = /\.(png|jpg|jpeg|gif|svg|mp3|ogg|ico)$/i
 
 self.addEventListener('install', function (event) {
