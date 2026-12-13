@@ -135,6 +135,9 @@ define(['LF/util'], function (util) {
     holder.appendChild(root)
     $.el = root
 
+    // Prevent iOS/Android long-press menu or zoom on gamepad controls
+    root.addEventListener('contextmenu', function (e) { e.preventDefault() }, { passive: false })
+
     // --- LEFT: Virtual Analog Joystick ---
     const joyZone = document.createElement('div')
     joyZone.className = 'joy-zone'
@@ -228,15 +231,10 @@ define(['LF/util'], function (util) {
       resetJoystick()
     }, { passive: false })
 
-    // --- RIGHT: Action Cluster + Quick Special Skills ---
-    const rightZone = document.createElement('div')
-    rightZone.className = 'action-zone'
-    root.appendChild(rightZone)
-
-    // Quick-skill pills row (LF2 classic combos made effortless on touchscreens)
+    // --- QUICK SPECIAL SKILLS ROW (Direct child for portrait full-width bar & landscape right stack) ---
     const skillRow = document.createElement('div')
     skillRow.className = 'skill-row'
-    rightZone.appendChild(skillRow)
+    root.appendChild(skillRow)
 
     const skills = [
       { id: 'skill_run', label: '衝刺', sub: 'RUN', cls: 'skill-run', type: 'run' },
@@ -285,7 +283,7 @@ define(['LF/util'], function (util) {
     // Main A / J / D arcade buttons
     const mainRow = document.createElement('div')
     mainRow.className = 'main-btn-cluster'
-    rightZone.appendChild(mainRow)
+    root.appendChild(mainRow)
 
     const mainButtons = [
       { key: 'def', label: 'D', sub: '防禦', cls: 'btn-def' },
@@ -324,6 +322,12 @@ define(['LF/util'], function (util) {
       btn.addEventListener('pointerup', onUp, { passive: false })
       btn.addEventListener('pointercancel', onUp, { passive: false })
     })
+
+    // Subtle portrait-only handheld console footer hint
+    const deckTip = document.createElement('div')
+    deckTip.className = 'portrait-deck-tip'
+    deckTip.textContent = '📱 橫轉手機可自動切換寬螢幕 ｜ 走過 🥛牛奶補血 · 🍺啤酒補魔'
+    root.appendChild(deckTip)
   }
 
   TC.prototype.buildFunctionUI = function () {

@@ -1265,22 +1265,31 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
             window_state.wide = false
             util.container.classList.remove('wideWindow')
           }
+          const isPortrait = window.innerHeight > window.innerWidth
+          document.body.classList.toggle('portrait-mode', isPortrait)
+          const portraitTopOffset = isPortrait ? 46 : 0
+          const portraitDeckMin = isPortrait ? 245 : 0
+
           let fratio = ratio
           if (typeof ratio !== 'number') {
             const width = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('width'))
             const height = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('height'))
             this.width = width
             if (height > 100) { this.height = height }
+            const availW = window.innerWidth
+            const availH = isPortrait
+              ? Math.max(180, window.innerHeight - portraitTopOffset - portraitDeckMin)
+              : window.innerHeight
             if (!landscape) {
-              var ratioh = window.innerHeight / this.height
-              var ratiow = window.innerWidth / this.width
+              var ratioh = availH / this.height
+              var ratiow = availW / this.width
             } else {
-              var ratioh = window.innerHeight / this.width
-              var ratiow = window.innerWidth / this.height
+              var ratioh = availH / this.width
+              var ratiow = availW / this.height
             }
             ratio = ratioh < ratiow ? ratioh : ratiow
             fratio = ratio
-            ratio = Math.floor(ratio * 100) / 100
+            ratio = Math.floor(ratio * 1000) / 1000
           }
           if (manager.active_UI === 'frontpage') {
             manager.UI_list.frontpage.demax(demax)
@@ -1291,13 +1300,16 @@ define(['LF/global', 'LF/network', 'LF/soundpack', 'LF/match', 'LF/util', 'LF/to
           const ch = parseInt(window.getComputedStyle(util.container, null).getPropertyValue('height'))
           if (!landscape) {
             canx = window.innerWidth / 2 - cw / 2 * ratio
-            if (window.innerWidth >= window.innerHeight && ch > 100) {
+            if (isPortrait) {
+              cany = portraitTopOffset
+            } else if (ch > 100) {
               cany = Math.max(0, (window.innerHeight - ch * ratio) / 2)
             }
           } else {
             cany = window.innerHeight / 2 - cw / 2 * ratio
           }
           if (demax) { canx = 0; cany = 0 }
+          document.documentElement.style.setProperty('--lf2-screen-bottom', Math.round(cany + (ch > 100 ? ch : 550) * ratio) + 'px')
           if (Fsupport.css3dtransform) {
             util.container.style[Fsupport.css3dtransform + 'Origin'] = '0 0'
             util.container.style[Fsupport.css3dtransform] =

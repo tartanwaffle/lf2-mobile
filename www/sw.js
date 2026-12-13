@@ -1,5 +1,5 @@
 /* LF2 Mobile PWA Service Worker — offline cache for www/ */
-const CACHE_NAME = 'lf2-mobile-web-v1'
+const CACHE_NAME = 'lf2-mobile-web-v2'
 const CORE_ASSETS = [
   './',
   './index.html',
