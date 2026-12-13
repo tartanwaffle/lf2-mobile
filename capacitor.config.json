@@ -1,0 +1,23 @@
+{
+  "appId": "com.lf2mobile.game",
+  "appName": "LF2 Mobile",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  },
+  "android": {
+    "backgroundColor": "#070b18",
+    "allowMixedContent": true
+  },
+  "ios": {
+    "backgroundColor": "#070b18",
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  }
+}

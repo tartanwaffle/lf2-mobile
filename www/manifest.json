@@ -1,0 +1,17 @@
+{
+  "name": "LF2 Mobile — 小朋友齊打交 2 手機版",
+  "short_name": "LF2 Mobile",
+  "description": "基於開源 F.LF 引擎改編的 LF2 手機版，支援橫屏虛擬搖桿、一鍵絕招與 5 關闖關模式",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070b18",
+  "theme_color": "#0a1026",
+  "icons": [
+    {
+      "src": "LF2_19/sprite/icon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

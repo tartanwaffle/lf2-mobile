@@ -1,0 +1,25 @@
+{
+  "name": "lf2-mobile",
+  "version": "1.0.0",
+  "description": "LF2 Mobile — Cross-platform iOS & Android Stage Mode adaptation of open-source Project-F/F.LF",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build:data": "node scripts/build-data-bundle.js",
+    "cap:sync": "npx cap sync",
+    "android:sync": "npx cap sync android",
+    "android:build": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "android:open": "npx cap open android",
+    "ios:sync": "npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}
