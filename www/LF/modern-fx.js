@@ -17,7 +17,12 @@ define([], function () {
     4:  { color: '#4ade80', glow: '#bef264', ultName: '箭雨風暴', ultIcon: '🏹', style: 'arrow',  dmg: 180 },
     2:  { color: '#a855f7', glow: '#e9d5ff', ultName: '聖光審判', ultIcon: '✨', style: 'holy',   dmg: 155, heal: 160 },
     1:  { color: '#fb7185', glow: '#fda4af', ultName: '劍氣無雙', ultIcon: '⚔️', style: 'slash',  dmg: 200 },
-    30: { color: '#fb923c', glow: '#fed7aa', ultName: '狂暴亂擊', ultIcon: '💥', style: 'fire',   dmg: 160 }
+    30: { color: '#fb923c', glow: '#fed7aa', ultName: '狂暴亂擊', ultIcon: '💥', style: 'fire',    dmg: 160 },
+    50: { color: '#22d3ee', glow: '#f43f5e', ultName: '末日災變', ultIcon: '☄️', style: 'firzen',  dmg: 240, freeze: true, heal: 60 },
+    51: { color: '#c084fc', glow: '#e879f9', ultName: '暗黑審判', ultIcon: '😈', style: 'shadow',  dmg: 235, heal: 90 },
+    52: { color: '#facc15', glow: '#38bdf8', ultName: '鳳凰降臨', ultIcon: '👑', style: 'thunder', dmg: 230, heal: 80 },
+    53: { color: '#fbbf24', glow: '#38bdf8', ultName: '蒼龍覺醒', ultIcon: '⚡', style: 'dragon',  dmg: 225, heal: 75 },
+    54: { color: '#f43f5e', glow: '#fb923c', ultName: '紅蓮千刃', ultIcon: '🔥', style: 'slash',   dmg: 230 }
   }
 
   // Stage atmospheric themes (Stage 1..6)

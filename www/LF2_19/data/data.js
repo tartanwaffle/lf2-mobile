@@ -28,6 +28,11 @@ define({
 		{id: 9, name:'Dennis', type:'character', file:'data/dennis.js', pic:'sprite/dennis_f.png'},
 		{id:10, name:'Woody', type:'character', file:'data/woody.js', pic:'sprite/woody_f.png'},
 		{id:11, name:'Davis', type:'character', file:'data/davis.js', pic:'sprite/davis_f.png'},
+		{id:50, name:'Firzen', type:'character', file:'data/firzen.js', pic:'sprite/firzen_f.png', pack_ids:[209, 210, 211, 212]},
+		{id:51, name:'Julian', type:'character', file:'data/julian.js', pic:'sprite/julian_f.png', pack_ids:[204, 215]},
+		{id:52, name:'LouisEX', type:'character', file:'data/louisex.js', pic:'sprite/louisex_f.png', pack_ids:[203, 204]},
+		{id:53, name:'DarkDavis', type:'character', file:'data/dark_davis.js', pic:'sprite/dark_davis_f.png', pack_ids:[207]},
+		{id:54, name:'CrimsonDeep', type:'character', file:'data/crimson_deep.js', pic:'sprite/crimson_deep_f.png', pack_ids:[203, 210]},
 
 		{id:100, type:'lightweapon', file:'data/weapon0.js'}, //stick
 		{id:101, type:'lightweapon', file:'data/weapon2.js'}, //hoe

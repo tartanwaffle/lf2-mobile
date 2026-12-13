@@ -756,6 +756,7 @@ html, body {
 }
 
 .char-card {
+  position: relative;
   flex: 0 0 auto;
   width: 78px;
   appearance: none;
@@ -770,6 +771,24 @@ html, body {
   cursor: pointer;
   transition: transform 0.1s, border-color 0.1s, box-shadow 0.1s;
 }
+.char-card.char-ex {
+  border-color: rgba(217, 70, 239, 0.52);
+  background: linear-gradient(160deg, rgba(30, 27, 75, 0.92), rgba(74, 14, 78, 0.72));
+}
+.char-card .cc-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #ec4899);
+  color: #fff;
+  letter-spacing: 0.4px;
+  box-shadow: 0 1px 6px rgba(236, 72, 153, 0.75);
+  z-index: 2;
+}
 .char-card img {
   width: 62px;
   height: 60px;
@@ -782,10 +801,12 @@ html, body {
   font-size: 12px;
   font-weight: 800;
   margin-top: 4px;
+  white-space: nowrap;
 }
 .char-card .cc-en {
   font-size: 10px;
   color: #94a3b8;
+  white-space: nowrap;
 }
 .char-card.active {
   border-color: #fbbf24;

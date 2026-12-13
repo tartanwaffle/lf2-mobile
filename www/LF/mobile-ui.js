@@ -4,21 +4,26 @@
 \*/
 define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontroller) {
   const CHAR_META = {
-    11: { zh: '戴維斯', tag: '均衡格鬥', skills: 'D→A 氣功波 / D↑A 昇龍霸 / D↓A 百烈拳' },
-    10: { zh: '伍迪', tag: '敏捷突襲', skills: 'D→A 氣功波 / D↑A 虎翔霸 / D↓A 腳刀 / D→J 瞬間移動' },
-    9:  { zh: '丹尼斯', tag: '追蹤氣功', skills: 'D→A 氣功波 / D↑A 追蹤波 / D↓A 旋風腿' },
-    8:  { zh: '冰人', tag: '冰系控場', skills: 'D→A 冷凍波 / D↑A 寒冰龍捲 / D↓A 造冰劍 / D→J 冰柱' },
-    7:  { zh: '火人', tag: '烈焰爆發', skills: 'D→A 豪火球 / D↑A 烈火焚身 / D↓A 大轟炸 / D→J 烈焰跑' },
-    6:  { zh: '路易斯', tag: '重甲騎士', skills: 'D→A 落雷霸 / D↑A 旋風斬 / D→J 衝刺撞擊' },
-    5:  { zh: '魯道夫', tag: '忍者暗殺', skills: 'D→A 五連飛鏢 / D↑A 隱身術 / D↓A 分身術 / D→J 刺殺' },
-    4:  { zh: '亨利', tag: '遠程弓手', skills: 'D→A 穿空箭 / D↑A 魔王笛 / D↓A 降龍掌 / D→J 五連矢' },
-    2:  { zh: '約翰', tag: '治療法師', skills: 'D→A 氣功波 / D↑A 治療術 / D↓A 氣旋斬 / D→J 防護罩' },
-    1:  { zh: '迪普', tag: '斬擊劍士', skills: 'D→A 破空斬 / D↑A 霸王斬 / D↓A 鬼哭斬 / D→J 屠龍斬' },
-    30: { zh: '山賊', tag: '基礎戰士', skills: '近戰連擊、撿拾武器投擲' }
+    50: { zh: '冰火佬', tag: 'BOSS', skills: '冰火炮 / 極地火山 / 末日爆發 / 冰火疾衝 · EX 末日災變' },
+    51: { zh: '邪鬼', tag: 'BOSS', skills: '靈魂炸彈 / 暗黑重拳 / 邪鬼轟擊 / 暗影連踢 · EX 暗黑審判' },
+    52: { zh: '魔裝路易斯', tag: 'EX', skills: '鳳凰展翅 / 鳳凰亂舞 / 破甲衝擊 / 光速旋風 · EX 鳳凰降臨' },
+    53: { zh: '暗影戴維斯', tag: 'EX', skills: '蒼龍雙波 / 真昇龍霸 / 疾風百拳 / 烈龍飛踢 · EX 蒼龍覺醒' },
+    54: { zh: '緋紅劍聖', tag: 'EX', skills: '紅蓮劍氣 / 獄炎霸王 / 煉獄鬼哭 / 紅蓮屠龍 · EX 紅蓮千刃' },
+    11: { zh: '戴維斯', tag: '均衡格鬥', skills: '氣功波 / 昇龍霸 / 百烈拳 / 飛龍拳' },
+    10: { zh: '伍迪', tag: '敏捷突襲', skills: '氣功波 / 虎翔霸 / 腳刀 / 瞬移' },
+    9:  { zh: '丹尼斯', tag: '追蹤氣功', skills: '氣功波 / 追蹤波 / 百烈腳 / 旋風腿' },
+    8:  { zh: '冰人', tag: '冰系控場', skills: '冷凍波 / 冰龍捲 / 造冰劍 / 寒冰掌' },
+    7:  { zh: '火人', tag: '烈焰爆發', skills: '豪火球 / 烈火焚 / 大轟炸 / 烈焰跑' },
+    6:  { zh: '路易斯', tag: '重甲騎士', skills: '衝擊掌 / 落雷霸 / 鳳凰斬 / 無影腳' },
+    5:  { zh: '魯道夫', tag: '忍者暗殺', skills: '五連鏢 / 隱身術 / 分身術 / 瞬刺' },
+    4:  { zh: '亨利', tag: '遠程弓手', skills: '穿空箭 / 魔王笛 / 降龍掌 / 五連矢' },
+    2:  { zh: '約翰', tag: '治療法師', skills: '氣功波 / 治療術 / 氣旋斬 / 防護罩' },
+    1:  { zh: '迪普', tag: '斬擊劍士', skills: '破空斬 / 霸王斬 / 鬼哭斬 / 屠龍斬' },
+    30: { zh: '山賊', tag: '狂戰士', skills: '狂奔拳 / 飛身衝 / 重擊拳 / 凌空踢' }
   }
 
-  // Preferred roster order (Davis first like classic LF2 favorites)
-  const ROSTER_ORDER = [11, 10, 9, 7, 8, 1, 6, 5, 4, 2, 30]
+  // Featured roster order: Classic favorites + 5 NEW Boss & EX Awakened characters right at the front!
+  const ROSTER_ORDER = [11, 50, 51, 52, 53, 54, 7, 8, 10, 9, 1, 6, 5, 4, 2, 30]
 
   function MobileUI(manager) {
     this.manager = manager
@@ -120,8 +125,12 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
     $.characters.forEach(function (ch) {
       const m = CHAR_META[ch.id] || { zh: ch.name, tag: '' }
       const active = ch.id === $.selectedCharId ? ' active' : ''
+      const isSpecial = ch.id >= 50
+      const exCls = isSpecial ? ' char-ex' : ''
+      const badge = isSpecial ? '<span class="cc-badge">' + m.tag + '</span>' : ''
       charCardsHtml +=
-        '<button type="button" class="char-card' + active + '" data-char-id="' + ch.id + '">' +
+        '<button type="button" class="char-card' + active + exCls + '" data-char-id="' + ch.id + '">' +
+          badge +
           '<img src="' + ch.pic + '" alt="' + ch.name + '" loading="eager" />' +
           '<div class="cc-name">' + m.zh + '</div>' +
           '<div class="cc-en">' + ch.name + '</div>' +
@@ -152,7 +161,7 @@ define(['LF/stagemode', 'LF/touchcontroller'], function (StageMode, Touchcontrol
             '<span class="brand-badge">LF2 EX</span>' +
             '<div class="brand-text">' +
               '<h1>小朋友齊打交 2 現代手機版</h1>' +
-              '<p>6 大闖關戰場 · EX 覺醒奧義 · 光影特效與人物氣場</p>' +
+              '<p>16 位角色（含 5 位 Boss / EX 覺醒）· 6 大闖關戰場 · 60fps 絲滑操作</p>' +
             '</div>' +
           '</div>' +
           '<div class="mob-header-btns">' +

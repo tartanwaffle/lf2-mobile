@@ -90,6 +90,41 @@ define(['LF/util'], function (util) {
       dda: { icon: '⚡', name: '重擊拳', frame: 70,  mp: 0 },
       dfj: { icon: '🦵', name: '凌空踢', frame: 80,  mp: 0, air: true },
       ult: ['💥', '狂暴亂擊']
+    },
+    50: { // Firzen (冰火佬)
+      dfa: { icon: '❄️', name: '冰火炮',   frame: 235, mp: 75 },
+      dua: { icon: '🌋', name: '極地火山', frame: 267, mp: 150 },
+      dda: { icon: '💥', name: '末日爆發', frame: 285, mp: 260 },
+      dfj: { icon: '☄️', name: '冰火疾衝', frame: 255, mp: 75 },
+      ult: ['☄️', '末日災變']
+    },
+    51: { // Julian (邪鬼)
+      dfa: { icon: '🟣', name: '靈魂炸彈', frame: 235, mp: 100 },
+      dua: { icon: '💀', name: '暗黑重拳', frame: 90,  mp: 75, dash: true },
+      dda: { icon: '😈', name: '邪鬼轟擊', frame: 275, mp: 100 },
+      dfj: { icon: '🌀', name: '暗影連踢', frame: 247, mp: 50 },
+      ult: ['😈', '暗黑審判']
+    },
+    52: { // LouisEX (魔裝路易斯)
+      dfa: { icon: '⚡', name: '鳳凰展翅', frame: 235, mp: 125 },
+      dua: { icon: '🦅', name: '鳳凰亂舞', frame: 90,  mp: 75, dash: true },
+      dda: { icon: '💥', name: '破甲衝擊', frame: 275, mp: 100 },
+      dfj: { icon: '🌪️', name: '光速旋風', frame: 247, mp: 50 },
+      ult: ['👑', '鳳凰降臨']
+    },
+    53: { // DarkDavis (暗影戴維斯)
+      dfa: { icon: '⚡', name: '蒼龍雙波', frame: 240, mp: 40 },
+      dua: { icon: '🐉', name: '真昇龍霸', frame: 300, mp: 180 },
+      dda: { icon: '👊', name: '疾風百拳', frame: 270, mp: 75 },
+      dfj: { icon: '🔥', name: '烈龍飛踢', frame: 290, mp: 25 },
+      ult: ['⚡', '蒼龍覺醒']
+    },
+    54: { // CrimsonDeep (緋紅劍聖)
+      dfa: { icon: '🔥', name: '紅蓮劍氣', frame: 235, mp: 75 },
+      dua: { icon: '⚔️', name: '獄炎霸王', frame: 290, mp: 125 },
+      dda: { icon: '💀', name: '煉獄鬼哭', frame: 260, mp: 75 },
+      dfj: { icon: '🐉', name: '紅蓮屠龍', frame: 266, mp: 0 },
+      ult: ['🔥', '紅蓮千刃']
     }
   }
 
@@ -148,6 +183,9 @@ define(['LF/util'], function (util) {
     $.state = {}
     $.kbState = {}
     $.touchState = {}
+    $.tapLatch = {}
+    $.attRepeatTick = 0
+    $._resetJoystickUI = null
     $.joyDir = { up: false, down: false, left: false, right: false }
     $.runHoldDir = null
     $.autoSprintDir = null
@@ -163,6 +201,7 @@ define(['LF/util'], function (util) {
         $.state[k] = 0
         $.kbState[k] = 0
         $.touchState[k] = 0
+        $.tapLatch[k] = 0
       })
       $.buildGamepadUI()
       $.bindKeyboard(KEYBOARD_MAP)
@@ -431,11 +470,18 @@ define(['LF/util'], function (util) {
     const joyArcGlow = joyZone.querySelector('.joy-arc-glow')
     let joyPointerId = null
 
+    // Prevent iOS Safari 300ms delay / scroll / bounce / accidental zoom on gamepad controls
+    root.addEventListener('touchstart', function (e) {
+      if (e.target && e.target.closest('.joy-touch-area, .wheel-orb, .ex-ult-orb')) {
+        e.preventDefault()
+      }
+    }, { passive: false })
+
     function updateJoystick(clientX, clientY) {
       const rect = joyRing.getBoundingClientRect()
       const cx = rect.left + rect.width / 2
       const cy = rect.top + rect.height / 2
-      const maxR = (rect.width || 128) * 0.41
+      const maxR = (rect.width || 128) * 0.42
       const dx = clientX - cx
       const dy = clientY - cy
       const dist = Math.hypot(dx, dy)
@@ -447,7 +493,7 @@ define(['LF/util'], function (util) {
       }
       joyThumb.style.transform = 'translate(' + clampedDx.toFixed(1) + 'px, ' + clampedDy.toFixed(1) + 'px)'
 
-      const deadzone = maxR * 0.22
+      const deadzone = maxR * 0.14
       const next = { up: false, down: false, left: false, right: false }
       let sprinting = false
 
@@ -462,9 +508,9 @@ define(['LF/util'], function (util) {
         if (angleDeg >= 22.5 && angleDeg <= 157.5) next.down = true
         if (angleDeg <= -22.5 && angleDeg >= -157.5) next.up = true
 
-        // Outer-rim Auto-Sprint: push circular thumbstick to outer left/right edge to run!
-        const horizDominant = Math.abs(dx) > Math.abs(dy) * 1.15
-        if (dist >= maxR * 0.86 && horizDominant) {
+        // Outer-rim Auto-Sprint: push circular thumbstick firmly to outer left/right edge to run!
+        const horizDominant = Math.abs(dx) > Math.abs(dy) * 1.2
+        if (dist >= maxR * 0.90 && horizDominant) {
           const dir = dx > 0 ? 'right' : 'left'
           sprinting = true
           if ($.autoSprintDir !== dir) {
@@ -506,32 +552,32 @@ define(['LF/util'], function (util) {
       $.touchState.right = 0
       if (!$.sync) $.fetch()
     }
+    $._resetJoystickUI = resetJoystick
 
+    // Track joystick pointer globally on window so iOS multi-touch never drops or gets stuck!
     joyZone.addEventListener('pointerdown', function (e) {
-      if (joyPointerId !== null) return
       e.preventDefault()
+      e.stopPropagation()
       joyPointerId = e.pointerId
-      try { joyZone.setPointerCapture(e.pointerId) } catch (err) { }
       joyRing.classList.add('active')
       updateJoystick(e.clientX, e.clientY)
     }, { passive: false })
 
-    joyZone.addEventListener('pointermove', function (e) {
-      if (e.pointerId !== joyPointerId) return
-      e.preventDefault()
+    window.addEventListener('pointermove', function (e) {
+      if (joyPointerId === null || e.pointerId !== joyPointerId) return
       updateJoystick(e.clientX, e.clientY)
-    }, { passive: false })
+    }, { passive: true })
 
-    joyZone.addEventListener('pointerup', function (e) {
-      if (e.pointerId !== joyPointerId) return
-      e.preventDefault()
+    function onJoyGlobalEnd(e) {
+      if (joyPointerId === null || e.pointerId !== joyPointerId) return
       resetJoystick()
-    }, { passive: false })
-
-    joyZone.addEventListener('pointercancel', function (e) {
-      if (e.pointerId !== joyPointerId) return
-      resetJoystick()
-    }, { passive: false })
+    }
+    window.addEventListener('pointerup', onJoyGlobalEnd, { passive: true })
+    window.addEventListener('pointercancel', onJoyGlobalEnd, { passive: true })
+    window.addEventListener('blur', function () { $.clear_states() })
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) $.clear_states()
+    })
 
     // =====================================================
     // RIGHT: ARPG Curved Fan / Arc Skill Wheel
@@ -547,7 +593,7 @@ define(['LF/util'], function (util) {
       btn.classList.add('ripple-go')
     }
 
-    // 1. Primary Attack Orb (Bottom-Right Anchor) + Inner Core Buttons (Defend, Jump, Dash)
+    // 1. Primary Attack Orb (Bottom-Right Anchor) + Inner Core Buttons (Defend, Jump)
     const coreButtons = [
       { key: 'att', icon: '⚔️', label: '攻擊', cls: 'wheel-orb orb-attack' },
       { key: 'def', icon: '🛡️', label: '防禦', cls: 'wheel-orb orb-defend' },
@@ -569,24 +615,33 @@ define(['LF/util'], function (util) {
         e.preventDefault()
         e.stopPropagation()
         activePointers.add(e.pointerId)
-        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
         btn.classList.add('pressed')
         triggerRipple(btn)
         $.touchState[cb.key] = 1
+        // Tap latch ensures even ultra-fast 10ms taps on 120Hz iPhones ALWAYS register!
+        $.tapLatch[cb.key] = 2
+        if (cb.key === 'att') $.attRepeatTick = 0
         haptic(cb.key === 'att' ? 14 : 9)
         if (!$.sync) $.fetch()
       }, { passive: false })
 
       function onUp(e) {
+        if (!activePointers.has(e.pointerId)) return
         activePointers.delete(e.pointerId)
         if (activePointers.size === 0) {
           btn.classList.remove('pressed')
           $.touchState[cb.key] = 0
+          if (cb.key === 'att') $.attRepeatTick = 0
           if (!$.sync) $.fetch()
         }
       }
-      btn.addEventListener('pointerup', onUp, { passive: false })
-      btn.addEventListener('pointercancel', onUp, { passive: false })
+      window.addEventListener('pointerup', onUp, { passive: true })
+      window.addEventListener('pointercancel', onUp, { passive: true })
+      btn.addEventListener('lostpointercapture', function () {
+        activePointers.clear()
+        btn.classList.remove('pressed')
+        $.touchState[cb.key] = 0
+      })
     })
 
     // 2. Dash / Sprint Orb (Inner Top)
@@ -601,7 +656,6 @@ define(['LF/util'], function (util) {
         e.preventDefault()
         e.stopPropagation()
         pid = e.pointerId
-        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
         btn.classList.add('pressed')
         triggerRipple(btn)
         haptic(10)
@@ -610,13 +664,13 @@ define(['LF/util'], function (util) {
         $.triggerDash(dir)
       }, { passive: false })
       function onUp(e) {
-        if (pid !== null && e.pointerId !== pid) return
+        if (pid === null || e.pointerId !== pid) return
         pid = null
         btn.classList.remove('pressed')
         $.runHoldDir = null
       }
-      btn.addEventListener('pointerup', onUp, { passive: false })
-      btn.addEventListener('pointercancel', onUp, { passive: false })
+      window.addEventListener('pointerup', onUp, { passive: true })
+      window.addEventListener('pointercancel', onUp, { passive: true })
     }(dashBtn))
 
     // 3. Outer Skill Arc (4 Character-Specific Named Special Orbs — 100% reliable 1-tap cast!)
@@ -644,7 +698,6 @@ define(['LF/util'], function (util) {
         e.preventDefault()
         e.stopPropagation()
         pid = e.pointerId
-        try { btn.setPointerCapture(e.pointerId) } catch (err) { }
         btn.classList.add('pressed')
         triggerRipple(btn)
         if ($.castMobileSkill(sp.id, btn)) {
@@ -653,12 +706,12 @@ define(['LF/util'], function (util) {
       }, { passive: false })
 
       function onUp(e) {
-        if (pid !== null && e.pointerId !== pid) return
+        if (pid === null || e.pointerId !== pid) return
         pid = null
         btn.classList.remove('pressed')
       }
-      btn.addEventListener('pointerup', onUp, { passive: false })
-      btn.addEventListener('pointercancel', onUp, { passive: false })
+      window.addEventListener('pointerup', onUp, { passive: true })
+      window.addEventListener('pointercancel', onUp, { passive: true })
     })
 
     // Subtle portrait-only handheld console footer hint
@@ -783,13 +836,24 @@ define(['LF/util'], function (util) {
     $.queuedEvents.length = 0
     $.runHoldDir = null
     $.autoSprintDir = null
+    $.attRepeatTick = 0
     $.joyDir = { up: false, down: false, left: false, right: false }
     if ($.keys) {
       $.keys.forEach(function (k) {
         $.state[k] = 0
         $.touchState[k] = 0
         $.kbState[k] = 0
+        $.tapLatch[k] = 0
       })
+    }
+    if ($._resetJoystickUI) {
+      $._resetJoystickUI()
+    }
+    if ($.el) {
+      const pressed = $.el.querySelectorAll('.pressed')
+      for (let i = 0; i < pressed.length; i++) {
+        pressed[i].classList.remove('pressed')
+      }
     }
   }
 
@@ -821,8 +885,35 @@ define(['LF/util'], function (util) {
       }
     }
 
+    // Hold-to-combo: while holding Attack orb on mobile, auto-pulse Attack every 6 ticks (~200ms)
+    let autoAttPulse = false
+    if ($.config.layout === 'gamepad' && $.touchState.att && !$.tapLatch.att) {
+      $.attRepeatTick++
+      if ($.attRepeatTick >= 6) {
+        $.attRepeatTick = 0
+        autoAttPulse = true
+      }
+    } else if (!$.touchState.att) {
+      $.attRepeatTick = 0
+    }
+
     for (let i = 0; i < $.keys.length; i++) {
       const k = $.keys[i]
+      const latched = $.tapLatch[k] > 0
+      if (latched) {
+        // Fresh tap pulse: force clean rising edge (0 -> 1) even if pressed rapidly!
+        if ($.tapLatch[k] === 2) {
+          if ($.state[k]) $.emitKey(k, 0)
+          $.emitKey(k, 1)
+        }
+        $.tapLatch[k]--
+        continue
+      }
+      if (k === 'att' && autoAttPulse) {
+        if ($.state[k]) $.emitKey(k, 0)
+        $.emitKey(k, 1)
+        continue
+      }
       const down = ($.touchState[k] || $.kbState[k] || ($.runHoldDir === k)) ? 1 : 0
       if (down !== $.state[k]) $.emitKey(k, down)
     }

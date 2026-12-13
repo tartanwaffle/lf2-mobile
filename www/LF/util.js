@@ -177,6 +177,14 @@ define(function () {
           return file.indexOf(name) !== -1
         })
         pack.data.object[i].pack = objects // each character has a specialattack pack
+        if (pack.data.object[i].pack_ids && pack.data.object[i].pack_ids.length) {
+          const extra = util.selectA_from(pack.data.object, function (O) {
+            return pack.data.object[i].pack_ids.indexOf(O.id) !== -1
+          })
+          for (let k = 0; k < extra.length; k++) {
+            if (objects.indexOf(extra[k]) === -1) objects.push(extra[k])
+          }
+        }
       }
     }
   }

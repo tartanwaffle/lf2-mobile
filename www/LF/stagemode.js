@@ -272,8 +272,8 @@ define(['LF/global'], function (Global) {
       enName: 'Neon Cyber Arena',
       bgId: 1, // CUHK width 1600 with Neon Cyber Arena FX overlay
       badge: 'NEW 霓虹現代',
-      desc: '霓虹雨夜現代戰場！全明星頭目連戰與 EX 奧義對決',
-      bossName: '異次元四天王 (Firen / Freeze / Louis / Davis)',
+      desc: '霓虹雨夜現代戰場！新角色 Boss 連戰與 EX 奧義對決',
+      bossName: '冰火邪鬼 (Firzen / Julian / LouisEX)',
       waves: [
         {
           triggerX: 0,
@@ -283,7 +283,7 @@ define(['LF/global'], function (Global) {
           dropBeer: true,
           enemies: [
             { id: 5, hp: 360, ai: 4, name: 'Cyber Rudolf' },
-            { id: 1, hp: 380, ai: 1, name: 'Cyber Deep' },
+            { id: 54, hp: 380, ai: 1, name: '緋紅劍聖' },
             { id: 4, hp: 340, ai: 1, name: 'Cyber Henry' }
           ]
         },
@@ -295,9 +295,9 @@ define(['LF/global'], function (Global) {
           dropMilk: true,
           dropBeer: true,
           enemies: [
-            { id: 7, hp: 440, ai: 1, name: 'Neo Firen' },
-            { id: 8, hp: 440, ai: 1, name: 'Neo Freeze' },
-            { id: 10, hp: 400, ai: 1, name: 'Neo Woody' }
+            { id: 53, hp: 440, ai: 1, name: '暗影戴維斯' },
+            { id: 52, hp: 460, ai: 1, name: '魔裝路易斯' },
+            { id: 8, hp: 420, ai: 1, name: 'Neo Freeze' }
           ]
         },
         {
@@ -309,9 +309,8 @@ define(['LF/global'], function (Global) {
           dropMilk: true,
           dropBeer: true,
           enemies: [
-            { id: 6, hp: 560, ai: 1, name: 'BOSS Louis', isBoss: true },
-            { id: 11, hp: 520, ai: 1, name: 'BOSS Davis', isBoss: true },
-            { id: 7, hp: 480, ai: 1, name: 'BOSS Firen', isBoss: true }
+            { id: 50, hp: 560, ai: 1, name: 'BOSS 冰火佬 Firzen', isBoss: true },
+            { id: 51, hp: 580, ai: 1, name: 'BOSS 邪鬼 Julian', isBoss: true }
           ]
         }
       ]
